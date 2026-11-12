@@ -1,0 +1,7 @@
+# Thư viện cần cho các notebook của dự án (đã chạy thử với Python 3.10–3.13)
+numpy==1.26.4
+pandas==2.3.3
+scikit-learn==1.7.2
+matplotlib==3.10.9
+jupyterlab
+ipykernel

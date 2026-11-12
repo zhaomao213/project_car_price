@@ -1,0 +1,776 @@
+% =====================================================================
+%  BÁO CÁO HỌC PHẦN HỌC MÁY - BÀI KIỂM TRA 1 (theo mẫu của bộ môn)
+%  ---------------------------------------------------------------------
+%  Biên dịch bằng XeLaTeX (hoặc LuaLaTeX), chạy 2 lần để cập nhật mục lục.
+%  Trên Overleaf: Menu > Compiler > XeLaTeX.
+%  Trên máy:      latexmk -xelatex "Mau bao cao mon Hoc may.tex"
+%
+%  Cách dùng mẫu:
+%   1. Sửa THÔNG TIN BÁO CÁO ở mục (A) bên dưới.
+%   2. Viết nội dung vào các chương; xóa các đoạn \huongdan{...} khi hoàn thành.
+%   3. Đặt hình vào thư mục images/ và thay các khung \khunghinh{...}
+%      bằng \includegraphics[width=...]{ten_hinh.png}.
+% =====================================================================
+\documentclass[12pt,a4paper,oneside]{report}
+
+% Cỡ chữ thân bài 13pt (theo quy định trình bày của bộ môn)
+\makeatletter
+\renewcommand\normalsize{%
+  \@setfontsize\normalsize{13pt}{15.6pt}%
+  \abovedisplayskip 12pt plus3pt minus7pt
+  \belowdisplayskip \abovedisplayskip
+  \abovedisplayshortskip 0pt plus3pt
+  \belowdisplayshortskip 6.5pt plus3.5pt minus3pt}
+\normalsize
+\makeatother
+
+% =====================================================================
+%  (A) THÔNG TIN BÁO CÁO - SINH VIÊN SỬA TẠI ĐÂY
+% =====================================================================
+\newcommand{\truong}{TRƯỜNG ĐẠI HỌC CÔNG NGHỆ THÔNG TIN VÀ TRUYỀN THÔNG}
+\newcommand{\khoa}{KHOA CÔNG NGHỆ THÔNG TIN}
+\newcommand{\loaibaocao}{BÁO CÁO TIỂU LUẬN}
+\newcommand{\hocphan}{Học máy}
+\newcommand{\lophocphan}{CNTT K22H}
+\newcommand{\hocky}{Học kỳ 1, năm học 2026--2027}
+\newcommand{\tendetai}{DỰ ĐOÁN GIÁ Ô TÔ CŨ TRÊN DỮ LIỆU CÓ NHIỀU THUỘC TÍNH PHÂN LOẠI}
+\newcommand{\tenbaitoan}{dự đoán giá ô tô cũ} % dùng trong tên Chương 1 và 2
+\newcommand{\giangvien}{Nguyễn Tuấn Anh}  % thêm học hàm/học vị nếu cần
+\newcommand{\nhom}{Nhóm 12}
+\newcommand{\svAten}{Bùi Quang Hợp}
+\newcommand{\svAma}{DTC235210027}
+\newcommand{\svBten}{Phạm Xuân Việt}
+\newcommand{\svBma}{DTC235200838}
+\newcommand{\diadiem}{Thái Nguyên}
+\newcommand{\thoigian}{tháng 11 năm 2026}
+
+% ---------------- Trang giấy & phông chữ ----------------
+\usepackage[a4paper,left=3cm,right=2cm,top=2.5cm,bottom=2.5cm,
+            headheight=16pt,headsep=0.8cm]{geometry}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\setmonofont{Consolas}[Scale=0.9]
+\usepackage[vietnamese]{babel}
+\usepackage{setspace}
+\setstretch{1.3}
+\setlength{\parindent}{1cm}
+\setlength{\parskip}{6pt}
+\usepackage{indentfirst}
+\setlength{\emergencystretch}{3em}
+\AtBeginDocument{\def\UrlBreaks{\do\_\do\.\do\/\do\=}}
+
+% ---------------- Gói hỗ trợ ----------------
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\graphicspath{{images/}}
+\usepackage{float}
+\usepackage{array,booktabs,tabularx,multirow}
+\renewcommand{\arraystretch}{1.25}
+\usepackage[table]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,fit,backgrounds}
+\usepackage{caption}
+\captionsetup{labelsep=period,labelfont=bf,font=normalsize,skip=6pt}
+\captionsetup[table]{position=top}
+\usepackage{titlesec}
+\usepackage{titletoc}
+\usepackage[nottoc]{tocbibind}   % đưa danh mục hình, bảng, TLTK vào mục lục
+\usepackage{enumitem}
+\setlist{nosep,leftmargin=1.6cm}
+\usepackage{listings}
+\usepackage{needspace}
+\usepackage{cite}                % gộp trích dẫn: [4-6], [2, 4-6]
+\usepackage{fancyhdr}
+\usepackage[unicode]{hyperref}
+\hypersetup{
+  hidelinks,
+  pdftitle={\tendetai},
+  pdfauthor={\svAten, \svBten},
+  pdfsubject={\loaibaocao\ học phần \hocphan},
+  bookmarksnumbered=true,   % bookmark có số thứ tự chương, mục
+  bookmarksopen=true,
+  bookmarksopenlevel=0,
+}
+% Bookmark dạng "Chương 1. Tên chương", "1.1. Tên mục", "Phụ lục A. ..."
+\newcommand{\bmchapname}{Chương}
+\makeatletter
+\newcommand*{\bm@prefix}{}
+\let\bm@orig@writebookmark\Hy@writebookmark
+\renewcommand*{\Hy@writebookmark}[5]{%
+  \ifnum#4=0 \def\bm@prefix{\bmchapname\space}\else\def\bm@prefix{}\fi
+  \bm@orig@writebookmark{#1}{#2}{#3}{#4}{#5}}
+\renewcommand*{\Hy@numberline}[1]{\bm@prefix#1. }
+\makeatother
+
+% ---------------- Màu & định dạng mã nguồn ----------------
+\definecolor{codebg}{RGB}{247,247,247}
+\definecolor{codekw}{RGB}{0,51,153}
+\definecolor{codecm}{RGB}{0,128,0}
+\definecolor{codestr}{RGB}{163,21,21}
+\definecolor{guide}{RGB}{110,110,110}
+\lstdefinestyle{python}{
+  language=Python,
+  basicstyle=\ttfamily\small\setstretch{1.0},
+  backgroundcolor=\color{codebg},
+  keywordstyle=\color{codekw}\bfseries,
+  commentstyle=\color{codecm}\itshape,
+  stringstyle=\color{codestr},
+  numbers=left, numberstyle=\tiny\color{guide}, numbersep=8pt,
+  frame=single, rulecolor=\color{black!25},
+  breaklines=true, showstringspaces=false, tabsize=4,
+  xleftmargin=1.2em, framexleftmargin=1.2em,
+  aboveskip=8pt, belowskip=8pt, columns=fullflexible, keepspaces=true,
+}
+\lstset{style=python}
+\renewcommand{\lstlistingname}{Đoạn mã}
+\renewcommand{\lstlistlistingname}{DANH MỤC ĐOẠN MÃ}
+
+% ---------------- Tên gọi tiếng Việt ----------------
+\addto\captionsvietnamese{%
+  \renewcommand{\contentsname}{MỤC LỤC}%
+  \renewcommand{\listfigurename}{DANH MỤC HÌNH ẢNH}%
+  \renewcommand{\listtablename}{DANH MỤC BẢNG}%
+  \renewcommand{\bibname}{TÀI LIỆU THAM KHẢO}%
+  \renewcommand{\figurename}{Hình}%
+  \renewcommand{\tablename}{Bảng}%
+  \renewcommand{\chaptername}{Chương}%
+  \renewcommand{\appendixname}{Phụ lục}%
+}
+
+% ---------------- Đầu trang & chân trang ----------------
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\itshape Báo cáo tiểu luận học phần \hocphan}
+\fancyhead[R]{\small\itshape\nouppercase{\leftmark}}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\chaptermark}[1]{\markboth{\chaptertitlename~\thechapter. #1}{}}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+% ---------------- Định dạng tiêu đề ----------------
+% Chương: "CHƯƠNG 1" + tên chương in hoa - 14pt, đậm, căn giữa
+\titleformat{\chapter}[display]
+  {\filcenter\bfseries\fontsize{14}{18}\selectfont}
+  {\MakeUppercase{\chaptertitlename}~\thechapter}{4pt}{\MakeUppercase}
+\titlespacing*{\chapter}{0pt}{0pt}{18pt}
+% Mục cấp 2: "1.1. Giới thiệu" - 14pt, đậm
+\titleformat{\section}
+  {\bfseries\fontsize{14}{18}\selectfont}{\thesection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{12pt}{6pt}
+% Mục cấp 3: "1.1.1. Mục" - 13pt, đậm
+\titleformat{\subsection}
+  {\bfseries\fontsize{13}{17}\selectfont}{\thesubsection.}{0.5em}{}
+\titlespacing*{\subsection}{0pt}{10pt}{6pt}
+% Mục cấp 4: "1.1.1.1. Mục" - 13pt, đậm nghiêng
+\setcounter{secnumdepth}{3}
+\titleformat{\subsubsection}
+  {\bfseries\itshape\fontsize{13}{17}\selectfont}{\thesubsubsection.}{0.5em}{}
+\titlespacing*{\subsubsection}{0pt}{8pt}{4pt}
+
+% ---------------- Mục lục & danh mục ----------------
+\setcounter{tocdepth}{2}
+\newcommand{\tocchapname}{Chương}
+\titlecontents{chapter}[0pt]{\addvspace{6pt}\bfseries}
+  {\tocchapname~\thecontentslabel.\enspace}{}{\titlerule*[0.6pc]{.}\contentspage}
+\titlecontents{section}[1.5em]{}
+  {\thecontentslabel.\enspace}{}{\titlerule*[0.6pc]{.}\contentspage}
+\titlecontents{subsection}[3em]{}
+  {\thecontentslabel.\enspace}{}{\titlerule*[0.6pc]{.}\contentspage}
+\titlecontents{figure}[0pt]{}
+  {\figurename~\thecontentslabel.\enspace}{}{\titlerule*[0.6pc]{.}\contentspage}
+\titlecontents{table}[0pt]{}
+  {\tablename~\thecontentslabel.\enspace}{}{\titlerule*[0.6pc]{.}\contentspage}
+
+% ---------------- Lệnh tiện ích ----------------
+% Chương không đánh số (Mở đầu, Kết luận...) vẫn có trong mục lục và đầu trang
+\newcommand{\unnumberedchapter}[1]{%
+  \chapter*{#1}\phantomsection\addcontentsline{toc}{chapter}{#1}\markboth{#1}{}}
+% Ghi chú hướng dẫn (xóa khi viết xong)
+\newcommand{\huongdan}[1]{{\color{guide}\itshape [Hướng dẫn: #1]}}
+% Khung giữ chỗ cho hình: \khunghinh{rộng}{cao}{nội dung}
+\newcommand{\khunghinh}[3]{%
+  \begin{tikzpicture}
+    \draw[dashed,thick,black!40,fill=black!3] (0,0) rectangle (#1,#2);
+    \node[text width=0.8*#1,align=center,font=\itshape\color{guide}]
+      at ($(0,0)!0.5!(#1,#2)$) {#3};
+  \end{tikzpicture}}
+% Dòng chấm để viết tay
+\newcommand{\dongcham}[1]{\par\noindent\foreach \i in {1,...,#1}{\makebox[\linewidth]{\dotfill}\\[4pt]}}
+
+% =====================================================================
+\begin{document}
+
+% =====================================================================
+%  TRANG BÌA
+% =====================================================================
+\begin{titlepage}
+  \begin{tikzpicture}[remember picture,overlay]
+    \draw[line width=2.2pt]
+      ($(current page.north west)+(2.4cm,-1.6cm)$) rectangle
+      ($(current page.south east)+(-1.4cm,1.6cm)$);
+    \draw[line width=0.6pt]
+      ($(current page.north west)+(2.55cm,-1.75cm)$) rectangle
+      ($(current page.south east)+(-1.55cm,1.75cm)$);
+  \end{tikzpicture}\par\vspace*{-\baselineskip}
+  \centering\setstretch{1.2}
+  {\fontsize{13}{18}\selectfont\bfseries \truong\par}
+  {\fontsize{14}{18}\selectfont\bfseries \khoa\par}
+  \vspace{2pt}\rule{0.35\textwidth}{0.8pt}\par
+  \vspace{1.2cm}
+  \IfFileExists{images/logo.png}
+    {\includegraphics[width=3.2cm]{logo.png}}
+    {\khunghinh{3.2cm}{3.2cm}{Logo\\trường}}\par
+  \vspace{1.2cm}
+  {\fontsize{22}{28}\selectfont\bfseries \loaibaocao\par}
+  \vspace{4pt}
+  {\fontsize{16}{20}\selectfont\bfseries HỌC PHẦN: \MakeUppercase{\hocphan}\par}
+  \vspace{1.2cm}
+  {\fontsize{14}{18}\selectfont ĐỀ TÀI:\par}
+  \vspace{4pt}
+  {\fontsize{18}{26}\selectfont\bfseries \tendetai\par}
+  \vfill
+  \begin{tabular}{@{}l@{\hspace{0.6cm}}l@{}}
+    \textbf{Giảng viên hướng dẫn:} & \giangvien \\
+    \textbf{Lớp học phần:}         & \lophocphan \\
+    \textbf{Nhóm thực hiện:}       & \nhom \\
+                                   & \svAten\ -- \svAma \\
+                                   & \svBten\ -- \svBma \\
+  \end{tabular}\par
+  \vspace{1.8cm}
+  {\bfseries \diadiem, \thoigian\par}
+\end{titlepage}
+
+% =====================================================================
+%  PHẦN ĐẦU (đánh số trang La Mã)
+% =====================================================================
+\pagenumbering{roman}
+\pagestyle{plain}
+
+% ---------------- Nhận xét của giảng viên ----------------
+\chapter*{NHẬN XÉT CỦA GIẢNG VIÊN}
+\noindent\textbf{1. Về hình thức và bố cục báo cáo:}
+\dongcham{3}
+\noindent\textbf{2. Về nội dung và kết quả thực hiện:}
+\dongcham{5}
+\noindent\textbf{3. Về tinh thần, thái độ làm việc của nhóm:}
+\dongcham{3}
+\noindent\textbf{4. Điểm đánh giá:}
+\begin{center}
+  \begin{tabular}{|>{\centering\arraybackslash}p{1.2cm}|p{5.5cm}|>{\centering\arraybackslash}p{2.6cm}|>{\centering\arraybackslash}p{2.6cm}|}
+    \hline
+    \rowcolor{black!8}\textbf{STT} & \textbf{Họ và tên sinh viên} & \textbf{Điểm số} & \textbf{Điểm chữ} \\ \hline
+    1 & \svAten & & \\ \hline
+    2 & \svBten & & \\ \hline
+  \end{tabular}
+\end{center}
+\vspace{0.6cm}
+\hfill
+\begin{minipage}{0.45\textwidth}
+  \centering
+  \textit{\diadiem, ngày \dots\ tháng \dots\ năm \dots}\\
+  \textbf{Giảng viên}\\
+  \textit{(Ký và ghi rõ họ tên)}\\[1.8cm]
+  \giangvien
+\end{minipage}
+
+% ---------------- Lời cam đoan ----------------
+\unnumberedchapter{LỜI CAM ĐOAN}
+
+Chúng em xin cam đoan báo cáo ``\textit{\tendetai}'' là kết quả làm việc của
+nhóm dưới sự hướng dẫn của giảng viên \giangvien. Các số liệu trong báo cáo là
+trung thực, được tạo ra từ mã nguồn của nhóm và có thể chạy lại được. Mọi tài
+liệu, dữ liệu tham khảo đều được trích dẫn đầy đủ.
+
+\textbf{Khai báo sử dụng công cụ AI tạo sinh.} Nhóm sử dụng Claude (Anthropic)
+để hỗ trợ: gợi ý các bước thực hiện theo tiêu chí chấm, soạn bản nháp mã nguồn
+khảo sát và tiền xử lý dữ liệu, soạn bản nháp báo cáo. Nhóm đã chạy lại toàn bộ
+mã nguồn, kiểm tra số liệu, chỉnh sửa nội dung và giải thích được mọi nội dung
+đã nộp. \huongdan{Nhóm sửa lại đoạn khai báo cho đúng phạm vi thực tế đã dùng.}
+
+\vspace{0.6cm}
+\hfill
+\begin{minipage}{0.5\textwidth}
+  \centering
+  \textit{\diadiem, ngày \dots\ tháng \dots\ năm \dots}\\
+  \textbf{Nhóm sinh viên thực hiện}\\
+  \textit{(Ký và ghi rõ họ tên)}\\[2cm]
+  \begin{tabular}{@{}c@{\hspace{1.5cm}}c@{}}
+    \svAten & \svBten
+  \end{tabular}
+\end{minipage}
+
+% ---------------- Bảng phân công ----------------
+\unnumberedchapter{BẢNG PHÂN CÔNG NHIỆM VỤ}
+
+\huongdan{Điền đúng phần việc của từng thành viên.}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{|>{\centering\arraybackslash}p{1cm}|p{3.4cm}|X|>{\centering\arraybackslash}p{2.5cm}|}
+  \hline
+  \rowcolor{black!8}\textbf{STT} & \textbf{Họ và tên} & \textbf{Nhiệm vụ (Bài kiểm tra 1)} & \textbf{Mức độ hoàn thành} \\ \hline
+  1 & \svAten\newline \svAma &
+    -- Phát biểu bài toán, mục tiêu (mục 2.1, 2.2)\newline
+    -- Mô tả dữ liệu, thống kê và phân bố (mục 3.1, 3.2.1)\newline
+    -- Phát hiện vấn đề chất lượng dữ liệu (mục 3.3) & \dots \\ \hline
+  2 & \svBten\newline \svBma &
+    -- Phân tích quan hệ đặc trưng -- giá (mục 3.2.2)\newline
+    -- Xử lý dữ liệu, chuẩn bị dữ liệu (mục 3.3, 3.4)\newline
+    -- Phương pháp và chỉ số đánh giá (mục 2.3) & \dots \\ \hline
+\end{tabularx}
+\end{center}
+
+% ---------------- Mục lục ----------------
+\begingroup\setstretch{1.1}\tableofcontents\endgroup
+
+% =====================================================================
+%  PHẦN NỘI DUNG
+% =====================================================================
+\clearpage
+\pagenumbering{arabic}
+\pagestyle{fancy}
+
+% =====================================================================
+\chapter{Tổng quan về học máy và bài toán \tenbaitoan}
+\label{chap:tongquan}
+
+\section{Giới thiệu bài toán và các công trình liên quan}
+Dự đoán giá ô tô cũ là bài toán \textbf{học có giám sát -- hồi quy}: từ thông
+tin của một chiếc xe trong tin rao, mô hình học hàm $f(\mathbf{x}) \approx y$ để
+ước lượng giá $y$. Kết quả phục vụ người mua (đánh giá một tin rao đắt hay rẻ),
+người bán, salon và các sàn mua bán (gợi ý giá khi đăng tin).
+
+\textbf{Mục tiêu} của đề tài là xây dựng mô hình dự đoán giá ô tô cũ và đánh giá
+ảnh hưởng của các cách mã hóa (One-hot, Ordinal, Target, Frequency) và chuẩn hóa
+(StandardScaler, MinMaxScaler, RobustScaler, biến đổi log) trên KNN, Ridge, SVR và
+Random Forest. \textbf{Phạm vi Bài kiểm tra 1:} phát biểu bài toán, khảo sát, xử lý
+và chuẩn bị dữ liệu, chọn phương pháp đánh giá; huấn luyện mô hình thực hiện ở các
+giai đoạn sau.
+
+Gegic và cộng sự \cite{gegic2019} xây dựng mô hình dự đoán giá ô tô cũ từ dữ liệu
+tin rao trực tuyến tại Bosnia và Herzegovina, kết hợp nhiều thuật toán học máy.
+Với biến phân loại nhiều giá trị, Micci-Barreca \cite{micci2001} đưa ra cách thay
+mỗi giá trị bằng trung bình nhãn của nhóm có làm trơn -- nền tảng của target
+encoding; Pargent và cộng sự \cite{pargent2022} cho thấy target encoding có điều
+chuẩn tốt hơn one-hot hay mã hóa số nguyên khi biến có nhiều giá trị. Kaufman và
+cộng sự \cite{kaufman2012} hệ thống hóa hiện tượng rò rỉ dữ liệu và cách phòng
+tránh. Đề tài của nhóm so sánh có hệ thống các tổ hợp mã hóa $\times$ chuẩn hóa
+trên dữ liệu tin rao ô tô cũ tại Việt Nam.
+
+\section{Cơ sở lý thuyết về mã hóa biến phân loại}
+Ký hiệu: $N$ là số mẫu; một biến phân loại nhận giá trị $v$ với $n_v$ mẫu, trung
+bình nhãn của nhóm là $\bar{y}_v$, trung bình nhãn toàn tập là $\bar{y}$.
+\begin{itemize}[leftmargin=1cm]
+  \item \textbf{One-hot:} mỗi giá trị thành một cột 0/1. Không tạo thứ tự giả nhưng
+        sinh nhiều cột thưa khi biến có nhiều giá trị.
+  \item \textbf{Ordinal:} mỗi giá trị một số nguyên. Chỉ một cột nhưng tạo thứ tự
+        giả; hợp với mô hình cây hơn mô hình tuyến tính, KNN.
+  \item \textbf{Target} \cite{micci2001}: thay $v$ bằng trung bình nhãn của nhóm,
+        co về trung bình chung khi nhóm ít mẫu:
+        \begin{equation}
+          s(v) = \frac{n_v\,\bar{y}_v + m\,\bar{y}}{n_v + m}, \qquad m \ge 0.
+          \label{eq:targetenc}
+        \end{equation}
+        Gọn và mang thông tin về giá, nhưng dùng nhãn nên dễ rò rỉ; khắc phục bằng
+        \emph{mã hóa chéo} (cross-fitting): chia tập huấn luyện thành $K$ phần, mã
+        hóa mỗi phần bằng thống kê của $K-1$ phần còn lại.
+  \item \textbf{Frequency:} thay $v$ bằng tần suất $n_v/N$ trên tập huấn luyện.
+        Gọn, không dùng nhãn, nhưng hai giá trị cùng độ phổ biến bị mã hóa giống nhau.
+\end{itemize}
+
+\section{Cơ sở lý thuyết về chuẩn hóa đặc trưng số}
+Các tham số đều tính \emph{chỉ trên tập huấn luyện}:
+\begin{equation}
+  z_{\text{std}} = \frac{x-\mu}{\sigma},\quad
+  z_{\text{minmax}} = \frac{x-\min}{\max-\min},\quad
+  z_{\text{robust}} = \frac{x-\operatorname{median}}{Q_3-Q_1},\quad
+  z_{\log} = \log(1+x).
+  \label{eq:scaling}
+\end{equation}
+StandardScaler và MinMaxScaler nhạy với ngoại lai; RobustScaler dùng trung vị và
+khoảng tứ phân vị nên ít bị ảnh hưởng hơn. Ba phép tuyến tính này không đổi hình
+dạng phân bố; biến đổi log làm giảm độ lệch phải. KNN và SVR (nhân RBF) dựa trên
+khoảng cách, Ridge phạt độ lớn hệ số nên đều phụ thuộc thang đo; Random Forest
+tách theo ngưỡng nên không phụ thuộc thang đo.
+
+% =====================================================================
+\chapter{Mô hình hóa bài toán và phương pháp \tenbaitoan}
+\label{chap:phuongphap}
+
+\section{Phát biểu bài toán học máy}
+\begin{itemize}
+  \item \textbf{Loại bài toán:} học có giám sát -- hồi quy.
+  \item \textbf{Đơn vị mẫu:} một tin rao bán ô tô \emph{đã qua sử dụng}.
+  \item \textbf{Đầu vào (15 đặc trưng):} 5 đặc trưng số (năm sản xuất, số km, dung
+        tích xi lanh, số cửa, số chỗ); 7 biến phân loại ít giá trị (xuất xứ, dòng xe,
+        hộp số, dẫn động, nhiên liệu, màu ngoại thất, màu nội thất); 3 biến phân loại
+        nhiều giá trị (hãng -- 74, mẫu xe -- 483, tỉnh -- 63 giá trị).
+  \item \textbf{Đầu ra:} giá rao bán (triệu đồng). Mô hình học trên
+        $\log(1+\text{Giá})$ vì giá lệch phải mạnh (mục~\ref{sec:phanbo}).
+\end{itemize}
+
+\section{Mục tiêu và tiêu chí thành công}
+Mức tham chiếu lấy từ mô hình cơ sở ``dự đoán trung vị'', đánh giá bằng kiểm định
+chéo 5-fold trên tập huấn luyện: RMSE $1.926 \pm 157$ triệu, MAE $690 \pm 31$
+triệu, $R^2 \approx 0$ (Bảng~\ref{tab:muctieu}).
+
+\begin{table}[H]
+  \centering
+  \caption{Mục tiêu và chỉ số đánh giá}
+  \label{tab:muctieu}
+  \small
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X
+                               >{\centering\arraybackslash}p{2.2cm} >{\centering\arraybackslash}p{3.3cm}}
+    \toprule
+    \textbf{Mục tiêu thực tế} & \textbf{Mục tiêu học máy} & \textbf{Chỉ số} & \textbf{Mức mong muốn} \\
+    \midrule
+    Ước lượng giá hợp lý của xe cũ & Dự đoán giá với sai số nhỏ & RMSE (chính) & Thấp hơn rõ mức cơ sở 1.926 triệu \\
+    Sai số dễ hiểu cho người dùng & Sai số trung bình bằng tiền nhỏ & MAE & Thấp hơn nhiều mức cơ sở 690 triệu \\
+    Giải thích được biến động giá & Nắm được quan hệ giá -- đặc trưng & $R^2$ (log giá) & $\geq 0{,}85$ \\
+    Chọn cách mã hóa gọn, không rò rỉ & So sánh 4 mã hóa $\times$ 5 chuẩn hóa & Số chiều dữ liệu & Ít nhất khi sai số tương đương \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Phương pháp và chỉ số đánh giá}
+\textbf{Chiến lược chia dữ liệu.} Giữ lại \textbf{20\% làm tập kiểm tra}, phân tầng
+theo 10 khoảng phân vị của log giá để hai tập có phân bố giá giống nhau; tập này
+chỉ dùng một lần cho mô hình cuối. Trên 80\% huấn luyện dùng \textbf{K-Fold 5
+phần} để so sánh các tổ hợp mã hóa $\times$ chuẩn hóa và chọn siêu tham số, báo
+cáo trung bình $\pm$ độ lệch chuẩn. Không dùng TimeSeriesSplit vì dữ liệu không có
+ngày đăng tin; không dùng GroupKFold vì đã xóa tin trùng. Mọi bước tiền xử lý đặt
+trong Pipeline để mỗi fold khớp lại chỉ trên phần huấn luyện của fold đó.
+
+\textbf{Chỉ số.} Với $y_i$ là giá thật, $\hat{y}_i$ là giá dự đoán (đã đổi ngược
+từ log về triệu đồng):
+\begin{equation}
+  \text{RMSE} = \sqrt{\tfrac{1}{n}\textstyle\sum_i (y_i-\hat{y}_i)^2},\qquad
+  \text{MAE} = \tfrac{1}{n}\textstyle\sum_i \lvert y_i-\hat{y}_i\rvert,\qquad
+  R^2 = 1-\frac{\sum_i (y_i-\hat{y}_i)^2}{\sum_i (y_i-\bar{y})^2}.
+  \label{eq:metrics}
+\end{equation}
+RMSE là chỉ số chính vì phạt nặng sai số lớn ở xe sang; MAE dễ diễn giải bằng
+tiền; $R^2$ tính trên log giá để không bị vài xe hàng chục tỷ chi phối. Các chỉ số
+phân loại (Accuracy, F1, ROC-AUC) không áp dụng cho bài toán hồi quy.
+
+% =====================================================================
+\chapter{Thực nghiệm và đánh giá}
+\label{chap:thucnghiem}
+
+\section{Dữ liệu thực nghiệm}
+Tệp \path{car_sell_processed.csv} gồm 30.652 tin rao bán ô tô tại Việt Nam, 21
+cột; nhóm giữ \textbf{24.582 tin xe đã dùng} (loại 6.070 tin xe mới, ngoài phạm vi
+đề tài). Nguồn và điều kiện sử dụng: \huongdan{ghi trang web/Kaggle gốc, đường dẫn,
+ngày thu thập, giấy phép}. Từ điển dữ liệu ở Bảng~\ref{tab:tudien}.
+
+\begin{table}[H]
+  \centering
+  \caption{Từ điển dữ liệu (số giá trị khác nhau trên 24.582 tin xe đã dùng)}
+  \label{tab:tudien}
+  \footnotesize\setstretch{1.0}
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.3cm} X >{\centering\arraybackslash}p{1.2cm} >{\raggedright\arraybackslash}p{3.6cm}}
+    \toprule
+    \textbf{Cột} & \textbf{Ý nghĩa (đơn vị)} & \textbf{Số giá trị} & \textbf{Vai trò} \\
+    \midrule
+    Giá & Giá rao bán (triệu đồng) & 1.672 & \textbf{Nhãn $y$} \\
+    Năm sản xuất & Năm sản xuất & 35 & Số \\
+    Số Km đã đi & Quãng đường đã chạy (km) & 1.921 & Số \\
+    Dung tích xi lanh (L) & Dung tích động cơ (lít) & 55 & Số \\
+    Số cửa / Số chỗ ngồi & Số cửa / số chỗ & 12 / 22 & Số \\
+    Xuất xứ & Lắp ráp trong nước / nhập khẩu & 2 & Phân loại ít giá trị \\
+    Dòng xe & Kiểu dáng (SUV, Sedan\dots) & 10 & Phân loại ít giá trị \\
+    Hộp số / Dẫn động & Số tay, tự động / FWD, RWD, AWD, 4WD & 4 / 6 & Phân loại ít giá trị \\
+    Nhiên liệu & Xăng, dầu, điện, hybrid & 5 & Phân loại ít giá trị \\
+    Màu ngoại thất / nội thất & Màu xe & 17 / 17 & Phân loại ít giá trị \\
+    Hãng & Hãng sản xuất & 74 & Phân loại nhiều giá trị \\
+    Bản & Tên mẫu trong hãng (Vios, Camry\dots) & 460 & Ghép với Hãng $\rightarrow$ Mẫu xe \\
+    Tỉnh & Tỉnh/thành đăng bán & 63 & Phân loại nhiều giá trị \\
+    Tình trạng & Xe mới / xe đã dùng & 2 & Dùng để lọc, sau đó bỏ \\
+    Hệ thống nạp nhiên liệu & Mô tả do người bán tự nhập & 703 & Bỏ (thiếu 79,5\%) \\
+    Tiêu thụ (L/100Km) & Mức tiêu thụ nhiên liệu & 53 & Bỏ (63\% là giá trị giữ chỗ) \\
+    Tên xe & Hãng + mẫu + phiên bản + năm & 5.052 & Bỏ (trùng thông tin) \\
+    Bán bởi & Tên người bán/salon & 8.474 & Bỏ (mã định danh) \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Khảo sát và phân tích dữ liệu}
+
+\subsection{Thống kê và phân bố dữ liệu}
+\label{sec:phanbo}
+Giá có trung vị 535 triệu nhưng trung bình 1.031 triệu, lớn nhất 54 tỷ
+(Hình~\ref{fig:phanbogia}).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.88\textwidth]{price_distribution.png}
+  \caption{Phân bố giá gốc và log(1 + giá)}
+  \label{fig:phanbogia}
+\end{figure}
+
+\textit{Nhận xét:} giá lệch phải rất mạnh (độ lệch 7,62; 10,6\% tin trên 2 tỷ); sau
+biến đổi $\log(1+\text{Giá})$ độ lệch còn 0,56, phân bố gần dạng chuông
+$\Rightarrow$ mô hình học trên log giá.
+
+Thống kê mô tả các đặc trưng số ở Bảng~\ref{tab:mota}, phân bố ở Hình~\ref{fig:phanboso}.
+
+\begin{table}[H]
+  \centering
+  \caption{Thống kê mô tả các cột số (24.582 tin xe đã dùng, trước xử lý)}
+  \label{tab:mota}
+  \footnotesize
+  \begin{tabular}{lrrrrrr}
+    \toprule
+    \textbf{Cột} & \textbf{Nhỏ nhất} & \textbf{P25} & \textbf{Trung vị} & \textbf{Trung bình} & \textbf{P75} & \textbf{Lớn nhất} \\
+    \midrule
+    Giá (triệu) & 13 & 345 & 535 & 1.031 & 840 & 54.000 \\
+    Năm sản xuất & 0 & 2014 & 2018 & 2013 & 2020 & 2023 \\
+    Số km đã đi & 0 & 8.999 & 35.000 & 514.127 & 70.000 & $\approx 4{,}3$ tỷ \\
+    Dung tích (L) & 0,1 & 1,5 & 2,0 & 2,09 & 2,4 & 11,1 \\
+    Số cửa & 0 & 4 & 5 & 4,5 & 5 & 54 \\
+    Số chỗ ngồi & 0 & 5 & 5 & 5,5 & 5 & 47 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{numeric_distribution.png}
+  \caption{Phân bố năm sản xuất, số km đã đi và dung tích xi lanh}
+  \label{fig:phanboso}
+\end{figure}
+
+\textit{Nhận xét (Bảng~\ref{tab:mota}, Hình~\ref{fig:phanboso}):} trung bình giá gần
+gấp đôi trung vị, xác nhận đuôi phải dài. Năm sản xuất tập trung ở 2010--2022
+(trung vị 2018) nhưng có 32 tin ghi năm 0. Số km lệch phải; 4.378 tin xe đã dùng
+ghi 0 km (17,8\%) -- thực chất là bỏ trống -- và 124 tin trên 1 triệu km (có giá trị
+tràn số $2^{32}-1$). Dung tích tập trung ở 1,5--2,5 lít.
+
+Với biến phân loại ít giá trị: Sedan (36\%) và SUV (32\%) chiếm phần lớn, số tự
+động 79,7\%, xăng 83,6\%; hybrid và điện dưới 1\%; ba cột hộp số, dẫn động, nhiên
+liệu có giá trị ``\texttt{-}'' thay cho ô thiếu. Với biến nhiều giá trị
+(Bảng~\ref{tab:card}), nhóm ghép \texttt{Hãng} + \texttt{Bản} thành
+\texttt{Mẫu xe} vì tên \texttt{Bản} trùng giữa các hãng (``Khác'' có ở 20 hãng).
+
+\begin{table}[H]
+  \centering
+  \caption{Mức độ phân tán của các biến phân loại nhiều giá trị}
+  \label{tab:card}
+  \small
+  \begin{tabular}{lcccc}
+    \toprule
+    \textbf{Biến} & \textbf{Số giá trị} & \textbf{Giá trị < 10 tin} & \textbf{Giá trị 1 tin} & \textbf{10 giá trị đầu chiếm} \\
+    \midrule
+    Hãng    & 74    & 37    & 15    & 83,6\% \\
+    Mẫu xe  & 483   & 267   & 113   & 29,2\% \\
+    Tỉnh    & 63    & 4     & 0     & 80,6\% \\
+    Tên xe / Bán bởi & 5.052 / 8.474 & 4.343 / 7.893 & 2.305 / 6.063 & 3,4\% / 5,8\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\textit{Nhận xét:} \texttt{Mẫu xe} có phân bố đuôi dài -- 267/483 mẫu dưới 10 tin,
+113 mẫu chỉ 1 tin: one-hot sẽ sinh gần 500 cột thưa, còn target encoding với mẫu 1
+tin sẽ lộ đúng giá của tin đó. \texttt{Tên xe}, \texttt{Bán bởi} gần như là mã định
+danh nên không khái quát được.
+
+\subsection{Quan hệ giữa các đặc trưng và với giá}
+
+\begin{figure}[H]
+  \centering
+  \begin{minipage}[b]{0.46\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{correlation.png}
+    \caption{Tương quan Spearman}
+    \label{fig:tuongquan}
+  \end{minipage}\hfill
+  \begin{minipage}[b]{0.52\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{price_by_brand.png}
+    \caption{Trung vị giá của 15 hãng phổ biến}
+    \label{fig:giatheohang}
+  \end{minipage}
+\end{figure}
+
+\textit{Nhận xét (Hình~\ref{fig:tuongquan}, \ref{fig:giatheohang}):} giá tương quan
+thuận với dung tích ($0{,}47$), năm sản xuất ($0{,}46$), nghịch với số km
+($-0{,}36$); năm và số km tương quan mạnh với nhau ($-0{,}68$). Trung vị giá tăng
+đều từ 338 triệu (xe 2010) lên 820 triệu (xe 2022), nhưng cùng một năm giá vẫn chênh
+hơn 10 lần. Giữa các hãng, trung vị chênh khoảng 34 lần (Daewoo 105 triệu --
+LandRover 3.615 triệu); xe số tự động (610 triệu) gấp khoảng 2,4 lần xe số tay
+(255 triệu). Tỉ lệ phương sai log giá giải thích bởi từng biến ($\eta^2$): mẫu xe
+0,757; hãng 0,480; hộp số 0,224; dòng xe 0,183; tỉnh 0,130.
+
+\textbf{Các nhận xét có ý nghĩa cho xây dựng mô hình:}
+\begin{enumerate}
+  \item \textbf{Học trên log giá:} giảm độ lệch, quan hệ giá -- năm gần tuyến tính
+        trên thang log.
+  \item \textbf{Mẫu xe, hãng là đặc trưng mạnh nhất nhưng khó mã hóa:} cần so sánh
+        one-hot (nhiều chiều), ordinal (thứ tự giả), target (phải chống rò rỉ),
+        frequency (không mang thông tin giá).
+  \item \textbf{Đa cộng tuyến năm -- số km:} nên dùng Ridge thay hồi quy tuyến tính
+        thường.
+  \item \textbf{Thang đo chênh lệch lớn} (năm $\sim$2.000, km tới hàng trăm nghìn,
+        dung tích $\sim$2): KNN, SVR bắt buộc chuẩn hóa; số km lệch phải nên thử log
+        hoặc RobustScaler.
+\end{enumerate}
+
+\section{Phát hiện và xử lý vấn đề chất lượng dữ liệu}
+Bảng~\ref{tab:chatluong} định lượng từng vấn đề trên 24.582 tin xe đã dùng, kèm
+cách xử lý và lý do. Các bước ở đây chỉ dùng quy tắc cố định; các phép cần học từ
+dữ liệu (điền trung vị, chuẩn hóa, mã hóa) chỉ khớp trên tập huấn luyện (mục~3.4).
+
+\begin{table}[H]
+  \centering
+  \caption{Vấn đề chất lượng dữ liệu, cách xử lý và lý do}
+  \label{tab:chatluong}
+  \footnotesize\setstretch{1.0}
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.6cm} >{\centering\arraybackslash}p{2.0cm} >{\raggedright\arraybackslash}p{3.2cm} X}
+    \toprule
+    \textbf{Vấn đề (cột)} & \textbf{Số dòng (\%)} & \textbf{Cách xử lý} & \textbf{Lý do} \\
+    \midrule
+    Thiếu: hệ thống nạp nhiên liệu & 19.543 (79,5) & Bỏ cột & Thiếu quá nhiều, lại viết không thống nhất \\
+    Giữ chỗ 0/1 L/100km: tiêu thụ & 15.479 (63,0) & Bỏ cột & Không có thông tin thật \\
+    Thiếu: dung tích / màu nội thất & 1.054 (4,3) / 504 (2,1) & Điền trong pipeline; xe điện gán dung tích 0 & Ít thiếu; xe điện không có xi lanh \\
+    ``\texttt{-}'' thay ô thiếu: dẫn động, nhiên liệu, hộp số & 142 (0,6) & Đổi thành NaN & Để bộ điền khuyết nhận đúng ô thiếu \\
+    Trùng (cùng xe, khác người bán) & 530 (2,2) & Xóa trùng trước khi chia & Tránh một xe nằm ở cả hai tập (rò rỉ) \\
+    Số km = 0 ở xe đã dùng & 4.378 (17,8) & Đổi thành NaN, điền trung vị & Là giá trị chưa biết; xóa sẽ mất 18\% dữ liệu \\
+    Số km > 1 triệu (có tràn số) & 124 (0,5) & Đổi thành NaN & Không thực tế, làm lệch scaler \\
+    Năm sản xuất = 0 & 32 (0,1) & Xóa dòng & Đặc trưng quan trọng, điền sẽ gán sai tuổi xe \\
+    Số cửa 0 hoặc > 7; số chỗ = 0 & 72 / 52 & Đổi thành NaN & Lỗi nhập liệu \\
+    Giá < 30\% trung vị xe cùng hãng -- mẫu -- năm & 558 (2,3) & Xóa dòng & Nhãn sai, thường chỉ ghi tiền trả trước (VD: E300 2020 rao 299 triệu, trung vị 1.860) \\
+    Giá > 3 lần trung vị nhóm & 79 (0,3) & Xóa dòng & Nhãn sai \\
+    Mẫu xe hiếm (< 10 tin) & 788 (3,2) & Giữ, xử lý qua mã hóa & Là trọng tâm so sánh các cách mã hóa \\
+    Tên xe, người bán & 5.052 / 8.474 giá trị & Bỏ cột & Trùng thông tin / mã định danh \\
+    Mất cân bằng lớp & -- & Không áp dụng & Hồi quy; vấn đề tương tự là nhãn lệch phải (xử lý bằng log) \\
+    Rò rỉ: target encoding, tin trùng & -- & Mã hóa chéo; xóa trùng; fit chỉ trên tập huấn luyện & Xem mục 3.4 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \caption{So sánh dữ liệu trước và sau xử lý}
+  \label{tab:truocsau}
+  \small
+  \begin{tabular}{lrr}
+    \toprule
+    \textbf{Chỉ số} & \textbf{Trước} & \textbf{Sau} \\
+    \midrule
+    Số dòng $\times$ số cột & $24.582 \times 20$ & $23.256 \times 16$ \\
+    Tin trùng (xét các cột dùng cho mô hình) & 697 & 1 \\
+    Ô thiếu (NaN hoặc ``\texttt{-}'') & 21.264 & 6.178 \\
+    Số km = 0 hoặc > 1 triệu / năm = 0 & 4.502 / 32 & 0 / 0 \\
+    Giá: trung vị / nhỏ nhất (triệu) & 535 / 13 & 535 / 18 \\
+    Số km: trung bình / lớn nhất & 514.127 / $\approx 4{,}3$ tỷ & 62.572 / 1 triệu \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\textit{Nhận xét (Bảng~\ref{tab:truocsau}):} còn lại 23.256
+tin (94,6\%); tin trùng giảm từ 697 xuống 1, ô thiếu từ 21.264 xuống 6.178 (còn lại
+chủ yếu là số km, điền trong pipeline). Trung bình số km giảm từ 514 nghìn (bị giá
+trị tràn số kéo lên) xuống 62,6 nghìn. Phân bố log giá gần như
+không đổi, trung vị giữ 535 triệu.
+
+\section{Chuẩn bị dữ liệu cho mô hình}
+\textbf{Chia tập.} Dữ liệu sạch được chia 80/20 \emph{trước} mọi phép biến đổi học
+từ dữ liệu, phân tầng theo log giá, \path{random_state=42}: tập huấn luyện 18.604
+tin, tập kiểm tra 4.652 tin, 15 đặc trưng. Phân vị 10\%/50\%/90\% của giá ở hai tập
+gần như trùng nhau (205 / 535 / 2.159 và 205 / 535 / 2.158 triệu). Có 23 tin
+(0,49\%) ở tập kiểm tra thuộc mẫu xe chưa gặp khi huấn luyện; mọi bộ mã hóa đều xử
+lý được giá trị lạ.
+
+\textbf{Mã hóa và chuẩn hóa.} Đặc trưng số: điền trung vị rồi chuẩn hóa (với số km
+có thêm phương án log). Biến ít giá trị: điền giá trị phổ biến nhất rồi one-hot.
+Biến nhiều giá trị (hãng, mẫu xe, tỉnh): một trong 4 cách mã hóa rồi chuẩn hóa.
+Cả 4 mã hóa $\times$ 5 chuẩn hóa (none, standard, minmax, robust, log) đều khớp chỉ
+trên tập huấn luyện. Số chiều sinh ra ở Bảng~\ref{tab:sochieu}.
+
+\begin{table}[H]
+  \centering
+  \caption{Số chiều dữ liệu sau tiền xử lý theo cách mã hóa}
+  \label{tab:sochieu}
+  \small
+  \begin{tabular}{lccc}
+    \toprule
+    \textbf{Mã hóa} & \textbf{Từ hãng / mẫu xe / tỉnh} & \textbf{Số + phân loại ít giá trị} & \textbf{Tổng} \\
+    \midrule
+    One-hot & 588 & 61 & 649 \\
+    Ordinal / Target / Frequency & 3 & 61 & 64 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\textit{Nhận xét:} one-hot sinh 649 chiều, gấp khoảng 10 lần các cách còn lại, phần
+lớn là cột gần như toàn 0 -- bất lợi cho KNN và làm SVR, Ridge chậm hơn. Với số km,
+MinMaxScaler nén phần lớn dữ liệu vào khoảng 0--0,1 (trung vị 0,05) do giá trị lớn
+nhất 1 triệu km; biến đổi log thu hẹp giá trị lớn nhất từ 12,9 xuống 2,5 độ lệch
+chuẩn.
+
+\textbf{Rò rỉ dữ liệu khi dùng target encoding.} Nhóm so sánh cách ngây thơ (tính
+trung bình log giá theo mẫu xe trên toàn tập huấn luyện rồi gán lại cho chính các
+dòng đó) với \texttt{TargetEncoder} mã hóa chéo 5 phần theo
+công thức~\eqref{eq:targetenc} (Bảng~\ref{tab:leak}).
+
+\begin{table}[H]
+  \centering
+  \caption{Target encoding ngây thơ và mã hóa chéo cho biến mẫu xe}
+  \label{tab:leak}
+  \small
+  \begin{tabular}{lcc}
+    \toprule
+    \textbf{Chỉ số ($R^2$ khi dùng giá trị mã hóa làm dự đoán log giá)} & \textbf{Ngây thơ} & \textbf{Mã hóa chéo} \\
+    \midrule
+    $R^2$ huấn luyện / kiểm tra -- toàn bộ & 0,824 / 0,792 & 0,797 / 0,792 \\
+    $R^2$ huấn luyện / kiểm tra -- mẫu xe hiếm (< 5 tin) & 0,970 / 0,659 & 0,505 / 0,654 \\
+    $\lvert$mã hóa $-$ nhãn$\rvert$ trung bình -- mẫu xe 1 tin & 0,000 & 1,196 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\textit{Nhận xét:} với 112 tin thuộc mẫu xe chỉ có 1 tin, cách ngây thơ cho giá trị
+mã hóa \emph{chính là nhãn}. Trên mẫu xe hiếm, $R^2$ huấn luyện bị thổi phồng
+khoảng 0,31 so với tập kiểm tra; với mã hóa chéo, $R^2$ huấn luyện không còn cao
+hơn tập kiểm tra. Vì vậy ở Bài kiểm tra 2, TargetEncoder luôn đặt bên trong
+Pipeline để mỗi fold kiểm định chéo khớp lại bộ mã hóa.
+
+% =====================================================================
+\section{Kết luận}
+
+Nhóm đã hoàn thành giai đoạn 1: phát biểu bài toán hồi quy trên log giá, đặt mục
+tiêu và mức tham chiếu (MAE khoảng 690 triệu, RMSE khoảng 1.926 triệu); mô tả và
+khảo sát 24.582 tin xe đã dùng; định lượng và xử lý các vấn đề dữ liệu có lý do,
+còn 23.256 tin sạch; chia tập phân tầng và chuẩn bị 20 tổ hợp mã hóa $\times$
+chuẩn hóa không rò rỉ. \textbf{Hạn chế:} 17,8\% số km bị bỏ trống phải điền trung
+vị; ngưỡng phát hiện giá bất thường do nhóm tự chọn; giá là giá rao bán, không phải
+giá giao dịch. \textbf{Bài kiểm tra 2} sẽ huấn luyện và so sánh KNN, Ridge, SVR,
+Random Forest trên các tổ hợp này bằng kiểm định chéo 5-fold.
+
+% =====================================================================
+\begin{thebibliography}{99}
+\setlength{\itemsep}{2pt}
+
+\bibitem{gegic2019}
+E.~Gegic, B.~Isakovic, D.~Keco, Z.~Masetic, J.~Kevric (2019), ``Car price
+prediction using machine learning techniques'', \textit{TEM Journal}, vol.~8,
+no.~1, pp.~113--118.
+
+\bibitem{kaufman2012}
+S.~Kaufman, S.~Rosset, C.~Perlich, O.~Stitelman (2012), ``Leakage in data mining:
+Formulation, detection, and avoidance'', \textit{ACM Transactions on Knowledge
+Discovery from Data}, vol.~6, no.~4, article~15.
+
+\bibitem{micci2001}
+D.~Micci-Barreca (2001), ``A preprocessing scheme for high-cardinality categorical
+attributes in classification and prediction problems'', \textit{ACM SIGKDD
+Explorations Newsletter}, vol.~3, no.~1, pp.~27--32.
+
+\bibitem{pargent2022}
+F.~Pargent, F.~Pfisterer, J.~Thomas, B.~Bischl (2022), ``Regularized target
+encoding outperforms traditional methods in supervised machine learning with high
+cardinality features'', \textit{Computational Statistics}, vol.~37, no.~5,
+pp.~2671--2692.
+
+\end{thebibliography}
+
+\end{document}

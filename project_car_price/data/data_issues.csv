@@ -1,0 +1,26 @@
+﻿loại vấn đề,cột,số dòng,tỉ lệ (%),mô tả
+Giá trị thiếu,Màu ngoại thất,15,0.06,ô trống (NaN)
+Giá trị thiếu,Màu nội thất,504,2.05,ô trống (NaN)
+Giá trị thiếu,Hệ thống nạp nhiên liệu,19543,79.5,ô trống (NaN)
+Giá trị thiếu,Dung tích xi lanh (L),1054,4.29,ô trống (NaN)
+"Thiếu dạng ""-""",Hộp số,14,0.06,"ghi ""-"" thay cho giá trị thiếu"
+"Thiếu dạng ""-""",Dẫn động,105,0.43,"ghi ""-"" thay cho giá trị thiếu"
+"Thiếu dạng ""-""",Nhiên liệu,23,0.09,"ghi ""-"" thay cho giá trị thiếu"
+Giá trị giữ chỗ,Tiêu thụ (L/100Km),15479,62.97,bằng 0 hoặc 1 L/100km – không có thật
+Ngoại lai,Tiêu thụ (L/100Km),34,0.14,> 30 L/100km (tối đa 200.000)
+Bản ghi trùng,tất cả,91,0.37,trùng hoàn toàn mọi cột
+Bản ghi trùng,tất cả trừ Bán bởi,530,2.16,cùng xe đăng lại bởi người bán khác
+Giá trị lỗi,Số Km đã đi,2,0.01,"4.294.967.295 = 2³²−1, giá trị tràn số"
+Ngoại lai,Số Km đã đi,122,0.5,> 1 triệu km – không thực tế
+Thiếu ngầm,Số Km đã đi,4378,17.81,xe đã dùng nhưng ghi 0 km – người bán không nhập
+Giá trị lỗi,Năm sản xuất,32,0.13,năm = 0
+Giá trị lỗi,Số cửa,72,0.29,"bằng 0 hoặc > 7 (ví dụ 45, 54)"
+Giá trị lỗi,Số chỗ ngồi,52,0.21,bằng 0
+Ngoại lai nhãn,Giá,558,2.27,< 30% trung vị xe cùng hãng–mẫu–năm (≥ 3 tin)
+Ngoại lai nhãn,Giá,79,0.32,> 3 lần trung vị xe cùng hãng–mẫu–năm (≥ 3 tin)
+Sai định dạng,Hệ thống nạp nhiên liệu,733,2.98,"thừa khoảng trắng; cùng nghĩa viết nhiều kiểu (""Phun xăng điện tử""/""phun xăng điện tử"")"
+Không thống nhất,Dung tích xi lanh (L),23,0.09,"xe điện vẫn ghi dung tích (0,1–0,2 L)"
+Giá trị hiếm,Hãng,127,0.52,tin thuộc giá trị có < 10 tin
+Giá trị hiếm,Mẫu xe,788,3.21,tin thuộc giá trị có < 10 tin
+Giá trị hiếm,Tỉnh,26,0.11,tin thuộc giá trị có < 10 tin
+Biến định danh,Bán bởi,24582,100.0,8474 người bán khác nhau – tên cá nhân/salon

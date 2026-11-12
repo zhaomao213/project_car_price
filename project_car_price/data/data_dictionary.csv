@@ -1,0 +1,22 @@
+﻿cột,ý nghĩa,kiểu,đơn vị,nhóm,vai trò dự kiến,số giá trị khác nhau
+Xuất xứ,Lắp ráp trong nước hay nhập khẩu,phân loại,,ít giá trị,đặc trưng,2
+Tình trạng,Xe mới / xe đã dùng,phân loại,,ít giá trị,"lọc dữ liệu, sau đó bỏ",1
+Dòng xe,"Kiểu dáng thân xe (SUV, Sedan, ...)",phân loại,,ít giá trị,đặc trưng,10
+Số Km đã đi,Quãng đường xe đã chạy,số nguyên,km,số,đặc trưng,1921
+Màu ngoại thất,Màu sơn bên ngoài,phân loại,,ít giá trị,đặc trưng,17
+Màu nội thất,Màu nội thất,phân loại,,ít giá trị,đặc trưng,17
+Số cửa,Số cửa xe,số nguyên,cửa,số,đặc trưng,12
+Số chỗ ngồi,Số chỗ ngồi,số nguyên,chỗ,số,đặc trưng,22
+Hệ thống nạp nhiên liệu,Mô tả hệ thống nạp nhiên liệu (người bán tự nhập),văn bản,,nhiều giá trị,bỏ (thiếu nhiều),703
+Hộp số,Số tay / số tự động / hỗn hợp,phân loại,,ít giá trị,đặc trưng,4
+Dẫn động,"Kiểu dẫn động (FWD, RWD, AWD, 4WD)",phân loại,,ít giá trị,đặc trưng,6
+Tiêu thụ (L/100Km),Mức tiêu thụ nhiên liệu,số thực,L/100 km,số,bỏ (giá trị giữ chỗ),53
+Hãng,Hãng sản xuất,phân loại,,nhiều giá trị,đặc trưng – cần mã hóa,74
+Bản,"Tên mẫu xe trong hãng (Vios, Camry, ...)",phân loại,,nhiều giá trị,ghép với Hãng thành Mẫu xe,460
+Năm sản xuất,Năm sản xuất của xe,số nguyên,năm,số,đặc trưng,35
+Tên xe,Tiêu đề tin: hãng + mẫu + phiên bản + năm,văn bản,,rất nhiều giá trị,bỏ (trùng thông tin),5052
+Giá,Giá rao bán,số nguyên,triệu đồng,số,NHÃN y,1672
+Tỉnh,Tỉnh/thành đăng bán,phân loại,,nhiều giá trị,đặc trưng – cần mã hóa,63
+Nhiên liệu,Xăng / dầu / điện / hybrid,phân loại,,ít giá trị,đặc trưng,5
+Dung tích xi lanh (L),Dung tích động cơ,số thực,lít,số,đặc trưng,55
+Bán bởi,Tên người bán / salon,phân loại,,rất nhiều giá trị,bỏ (mã định danh),8474

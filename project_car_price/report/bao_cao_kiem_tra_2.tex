@@ -1,0 +1,894 @@
+% =====================================================================
+%  BÁO CÁO HỌC PHẦN HỌC MÁY - BÀI KIỂM TRA 2 (theo mẫu của bộ môn)
+%  ---------------------------------------------------------------------
+%  Biên dịch bằng XeLaTeX (hoặc LuaLaTeX), chạy 2 lần để cập nhật mục lục.
+%  Trên Overleaf: Menu > Compiler > XeLaTeX.
+%  Trên máy:      latexmk -xelatex "Mau bao cao mon Hoc may.tex"
+%
+%  Cách dùng mẫu:
+%   1. Sửa THÔNG TIN BÁO CÁO ở mục (A) bên dưới.
+%   2. Viết nội dung vào các chương; xóa các đoạn \huongdan{...} khi hoàn thành.
+%   3. Đặt hình vào thư mục images/ và thay các khung \khunghinh{...}
+%      bằng \includegraphics[width=...]{ten_hinh.png}.
+% =====================================================================
+\documentclass[12pt,a4paper,oneside]{report}
+
+% Cỡ chữ thân bài 13pt (theo quy định trình bày của bộ môn)
+\makeatletter
+\renewcommand\normalsize{%
+  \@setfontsize\normalsize{13pt}{15.6pt}%
+  \abovedisplayskip 12pt plus3pt minus7pt
+  \belowdisplayskip \abovedisplayskip
+  \abovedisplayshortskip 0pt plus3pt
+  \belowdisplayshortskip 6.5pt plus3.5pt minus3pt}
+\normalsize
+\makeatother
+
+% =====================================================================
+%  (A) THÔNG TIN BÁO CÁO - SINH VIÊN SỬA TẠI ĐÂY
+% =====================================================================
+\newcommand{\truong}{TRƯỜNG ĐẠI HỌC CÔNG NGHỆ THÔNG TIN VÀ TRUYỀN THÔNG}
+\newcommand{\khoa}{KHOA CÔNG NGHỆ THÔNG TIN}
+\newcommand{\loaibaocao}{BÁO CÁO TIỂU LUẬN}
+\newcommand{\hocphan}{Học máy}
+\newcommand{\lophocphan}{CNTT K22H}
+\newcommand{\hocky}{Học kỳ 1, năm học 2026--2027}
+\newcommand{\tendetai}{DỰ ĐOÁN GIÁ Ô TÔ CŨ TRÊN DỮ LIỆU CÓ NHIỀU THUỘC TÍNH PHÂN LOẠI}
+\newcommand{\tenbaitoan}{dự đoán giá ô tô cũ} % dùng trong tên Chương 1 và 2
+\newcommand{\giangvien}{Nguyễn Tuấn Anh}  % thêm học hàm/học vị nếu cần
+\newcommand{\nhom}{Nhóm 12}
+\newcommand{\svAten}{Bùi Quang Hợp}
+\newcommand{\svAma}{DTC235210027}
+\newcommand{\svBten}{Phạm Xuân Việt}
+\newcommand{\svBma}{DTC235200838}
+\newcommand{\diadiem}{Thái Nguyên}
+\newcommand{\thoigian}{tháng 11 năm 2026}
+
+% ---------------- Trang giấy & phông chữ ----------------
+\usepackage[a4paper,left=3cm,right=2cm,top=2.5cm,bottom=2.5cm,
+            headheight=16pt,headsep=0.8cm]{geometry}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\setmonofont{Consolas}[Scale=0.9]
+\usepackage[vietnamese]{babel}
+\usepackage{setspace}
+\setstretch{1.3}
+\setlength{\parindent}{1cm}
+\setlength{\parskip}{6pt}
+\usepackage{indentfirst}
+\setlength{\emergencystretch}{3em}
+\AtBeginDocument{\def\UrlBreaks{\do\_\do\.\do\/\do\=}}
+
+% ---------------- Gói hỗ trợ ----------------
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\graphicspath{{images/}}
+\usepackage{float}
+\usepackage{array,booktabs,tabularx,multirow}
+\renewcommand{\arraystretch}{1.25}
+\usepackage[table]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,fit,backgrounds}
+\usepackage{caption}
+\captionsetup{labelsep=period,labelfont=bf,font=normalsize,skip=6pt}
+\captionsetup[table]{position=top}
+\usepackage{titlesec}
+\usepackage{titletoc}
+\usepackage[nottoc]{tocbibind}   % đưa danh mục hình, bảng, TLTK vào mục lục
+\usepackage{enumitem}
+\setlist{nosep,leftmargin=1.6cm}
+\usepackage{listings}
+\usepackage{needspace}
+\usepackage{cite}                % gộp trích dẫn: [4-6], [2, 4-6]
+\usepackage{fancyhdr}
+\usepackage[unicode]{hyperref}
+\hypersetup{
+  hidelinks,
+  pdftitle={\tendetai},
+  pdfauthor={\svAten, \svBten},
+  pdfsubject={\loaibaocao\ học phần \hocphan},
+  bookmarksnumbered=true,   % bookmark có số thứ tự chương, mục
+  bookmarksopen=true,
+  bookmarksopenlevel=0,
+}
+% Bookmark dạng "Chương 1. Tên chương", "1.1. Tên mục", "Phụ lục A. ..."
+\newcommand{\bmchapname}{Chương}
+\makeatletter
+\newcommand*{\bm@prefix}{}
+\let\bm@orig@writebookmark\Hy@writebookmark
+\renewcommand*{\Hy@writebookmark}[5]{%
+  \ifnum#4=0 \def\bm@prefix{\bmchapname\space}\else\def\bm@prefix{}\fi
+  \bm@orig@writebookmark{#1}{#2}{#3}{#4}{#5}}
+\renewcommand*{\Hy@numberline}[1]{\bm@prefix#1. }
+\makeatother
+
+% ---------------- Màu & định dạng mã nguồn ----------------
+\definecolor{codebg}{RGB}{247,247,247}
+\definecolor{codekw}{RGB}{0,51,153}
+\definecolor{codecm}{RGB}{0,128,0}
+\definecolor{codestr}{RGB}{163,21,21}
+\definecolor{guide}{RGB}{110,110,110}
+\lstdefinestyle{python}{
+  language=Python,
+  basicstyle=\ttfamily\small\setstretch{1.0},
+  backgroundcolor=\color{codebg},
+  keywordstyle=\color{codekw}\bfseries,
+  commentstyle=\color{codecm}\itshape,
+  stringstyle=\color{codestr},
+  numbers=left, numberstyle=\tiny\color{guide}, numbersep=8pt,
+  frame=single, rulecolor=\color{black!25},
+  breaklines=true, showstringspaces=false, tabsize=4,
+  xleftmargin=1.2em, framexleftmargin=1.2em,
+  aboveskip=8pt, belowskip=8pt, columns=fullflexible, keepspaces=true,
+}
+\lstset{style=python}
+\renewcommand{\lstlistingname}{Đoạn mã}
+\renewcommand{\lstlistlistingname}{DANH MỤC ĐOẠN MÃ}
+
+% ---------------- Tên gọi tiếng Việt ----------------
+\addto\captionsvietnamese{%
+  \renewcommand{\contentsname}{MỤC LỤC}%
+  \renewcommand{\listfigurename}{DANH MỤC HÌNH ẢNH}%
+  \renewcommand{\listtablename}{DANH MỤC BẢNG}%
+  \renewcommand{\bibname}{TÀI LIỆU THAM KHẢO}%
+  \renewcommand{\figurename}{Hình}%
+  \renewcommand{\tablename}{Bảng}%
+  \renewcommand{\chaptername}{Chương}%
+  \renewcommand{\appendixname}{Phụ lục}%
+}
+
+% ---------------- Đầu trang & chân trang ----------------
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\itshape Báo cáo tiểu luận học phần \hocphan}
+\fancyhead[R]{\small\itshape\nouppercase{\leftmark}}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\chaptermark}[1]{\markboth{\chaptertitlename~\thechapter. #1}{}}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+% ---------------- Định dạng tiêu đề ----------------
+% Chương: "CHƯƠNG 1" + tên chương in hoa - 14pt, đậm, căn giữa
+\titleformat{\chapter}[display]
+  {\filcenter\bfseries\fontsize{14}{18}\selectfont}
+  {\MakeUppercase{\chaptertitlename}~\thechapter}{4pt}{\MakeUppercase}
+\titlespacing*{\chapter}{0pt}{0pt}{18pt}
+% Mục cấp 2: "1.1. Giới thiệu" - 14pt, đậm
+\titleformat{\section}
+  {\bfseries\fontsize{14}{18}\selectfont}{\thesection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{12pt}{6pt}
+% Mục cấp 3: "1.1.1. Mục" - 13pt, đậm
+\titleformat{\subsection}
+  {\bfseries\fontsize{13}{17}\selectfont}{\thesubsection.}{0.5em}{}
+\titlespacing*{\subsection}{0pt}{10pt}{6pt}
+% Mục cấp 4: "1.1.1.1. Mục" - 13pt, đậm nghiêng
+\setcounter{secnumdepth}{3}
+\titleformat{\subsubsection}
+  {\bfseries\itshape\fontsize{13}{17}\selectfont}{\thesubsubsection.}{0.5em}{}
+\titlespacing*{\subsubsection}{0pt}{8pt}{4pt}
+
+% ---------------- Mục lục & danh mục ----------------
+\setcounter{tocdepth}{2}
+\newcommand{\tocchapname}{Chương}
+\titlecontents{chapter}[0pt]{\addvspace{6pt}\bfseries}
+  {\tocchapname~\thecontentslabel.\enspace}{}{\titlerule*[0.6pc]{.}\contentspage}
+\titlecontents{section}[1.5em]{}
+  {\thecontentslabel.\enspace}{}{\titlerule*[0.6pc]{.}\contentspage}
+\titlecontents{subsection}[3em]{}
+  {\thecontentslabel.\enspace}{}{\titlerule*[0.6pc]{.}\contentspage}
+\titlecontents{figure}[0pt]{}
+  {\figurename~\thecontentslabel.\enspace}{}{\titlerule*[0.6pc]{.}\contentspage}
+\titlecontents{table}[0pt]{}
+  {\tablename~\thecontentslabel.\enspace}{}{\titlerule*[0.6pc]{.}\contentspage}
+
+% ---------------- Lệnh tiện ích ----------------
+% Chương không đánh số (Mở đầu, Kết luận...) vẫn có trong mục lục và đầu trang
+\newcommand{\unnumberedchapter}[1]{%
+  \chapter*{#1}\phantomsection\addcontentsline{toc}{chapter}{#1}\markboth{#1}{}}
+% Ghi chú hướng dẫn (xóa khi viết xong)
+\newcommand{\huongdan}[1]{{\color{guide}\itshape [Hướng dẫn: #1]}}
+% Khung giữ chỗ cho hình: \khunghinh{rộng}{cao}{nội dung}
+\newcommand{\khunghinh}[3]{%
+  \begin{tikzpicture}
+    \draw[dashed,thick,black!40,fill=black!3] (0,0) rectangle (#1,#2);
+    \node[text width=0.8*#1,align=center,font=\itshape\color{guide}]
+      at ($(0,0)!0.5!(#1,#2)$) {#3};
+  \end{tikzpicture}}
+% Dòng chấm để viết tay
+\newcommand{\dongcham}[1]{\par\noindent\foreach \i in {1,...,#1}{\makebox[\linewidth]{\dotfill}\\[4pt]}}
+
+% =====================================================================
+\begin{document}
+
+% =====================================================================
+%  TRANG BÌA
+% =====================================================================
+\begin{titlepage}
+  \begin{tikzpicture}[remember picture,overlay]
+    \draw[line width=2.2pt]
+      ($(current page.north west)+(2.4cm,-1.6cm)$) rectangle
+      ($(current page.south east)+(-1.4cm,1.6cm)$);
+    \draw[line width=0.6pt]
+      ($(current page.north west)+(2.55cm,-1.75cm)$) rectangle
+      ($(current page.south east)+(-1.55cm,1.75cm)$);
+  \end{tikzpicture}\par\vspace*{-\baselineskip}
+  \centering\setstretch{1.2}
+  {\fontsize{13}{18}\selectfont\bfseries \truong\par}
+  {\fontsize{14}{18}\selectfont\bfseries \khoa\par}
+  \vspace{2pt}\rule{0.35\textwidth}{0.8pt}\par
+  \vspace{1.2cm}
+  \IfFileExists{images/logo.png}
+    {\includegraphics[width=3.2cm]{logo.png}}
+    {\khunghinh{3.2cm}{3.2cm}{Logo\\trường}}\par
+  \vspace{1.2cm}
+  {\fontsize{22}{28}\selectfont\bfseries \loaibaocao\par}
+  \vspace{4pt}
+  {\fontsize{16}{20}\selectfont\bfseries HỌC PHẦN: \MakeUppercase{\hocphan}\par}
+  \vspace{1.2cm}
+  {\fontsize{14}{18}\selectfont ĐỀ TÀI:\par}
+  \vspace{4pt}
+  {\fontsize{18}{26}\selectfont\bfseries \tendetai\par}
+  \vfill
+  \begin{tabular}{@{}l@{\hspace{0.6cm}}l@{}}
+    \textbf{Giảng viên hướng dẫn:} & \giangvien \\
+    \textbf{Lớp học phần:}         & \lophocphan \\
+    \textbf{Nhóm thực hiện:}       & \nhom \\
+                                   & \svAten\ -- \svAma \\
+                                   & \svBten\ -- \svBma \\
+  \end{tabular}\par
+  \vspace{1.8cm}
+  {\bfseries \diadiem, \thoigian\par}
+\end{titlepage}
+
+% =====================================================================
+%  PHẦN ĐẦU (đánh số trang La Mã)
+% =====================================================================
+\pagenumbering{roman}
+\pagestyle{plain}
+
+% ---------------- Nhận xét của giảng viên ----------------
+\chapter*{NHẬN XÉT CỦA GIẢNG VIÊN}
+\noindent\textbf{1. Về hình thức và bố cục báo cáo:}
+\dongcham{3}
+\noindent\textbf{2. Về nội dung và kết quả thực hiện:}
+\dongcham{5}
+\noindent\textbf{3. Về tinh thần, thái độ làm việc của nhóm:}
+\dongcham{3}
+\noindent\textbf{4. Điểm đánh giá:}
+\begin{center}
+  \begin{tabular}{|>{\centering\arraybackslash}p{1.2cm}|p{5.5cm}|>{\centering\arraybackslash}p{2.6cm}|>{\centering\arraybackslash}p{2.6cm}|}
+    \hline
+    \rowcolor{black!8}\textbf{STT} & \textbf{Họ và tên sinh viên} & \textbf{Điểm số} & \textbf{Điểm chữ} \\ \hline
+    1 & \svAten & & \\ \hline
+    2 & \svBten & & \\ \hline
+  \end{tabular}
+\end{center}
+\vspace{0.6cm}
+\hfill
+\begin{minipage}{0.45\textwidth}
+  \centering
+  \textit{\diadiem, ngày \dots\ tháng \dots\ năm \dots}\\
+  \textbf{Giảng viên}\\
+  \textit{(Ký và ghi rõ họ tên)}\\[1.8cm]
+  \giangvien
+\end{minipage}
+
+% ---------------- Lời cam đoan ----------------
+\unnumberedchapter{LỜI CAM ĐOAN}
+
+Chúng em xin cam đoan báo cáo ``\textit{\tendetai}'' là kết quả làm việc của
+nhóm dưới sự hướng dẫn của giảng viên \giangvien. Các số liệu trong báo cáo là
+trung thực, được tạo ra từ mã nguồn của nhóm và có thể chạy lại được. Mọi tài
+liệu, dữ liệu tham khảo đều được trích dẫn đầy đủ.
+
+\textbf{Khai báo sử dụng công cụ AI tạo sinh.} Nhóm sử dụng Claude (Anthropic)
+để hỗ trợ: gợi ý các bước thực hiện theo tiêu chí chấm, soạn bản nháp mã nguồn
+(khảo sát, tiền xử lý, huấn luyện và đánh giá mô hình) và soạn bản nháp báo cáo.
+Nhóm đã chạy lại toàn bộ mã nguồn, kiểm tra số liệu, chỉnh sửa nội dung và giải
+thích được mọi nội dung đã nộp. \huongdan{Nhóm sửa lại đoạn khai báo cho đúng
+phạm vi thực tế đã dùng.}
+
+\vspace{0.6cm}
+\hfill
+\begin{minipage}{0.5\textwidth}
+  \centering
+  \textit{\diadiem, ngày \dots\ tháng \dots\ năm \dots}\\
+  \textbf{Nhóm sinh viên thực hiện}\\
+  \textit{(Ký và ghi rõ họ tên)}\\[2cm]
+  \begin{tabular}{@{}c@{\hspace{1.5cm}}c@{}}
+    \svAten & \svBten
+  \end{tabular}
+\end{minipage}
+
+% ---------------- Bảng phân công ----------------
+\unnumberedchapter{BẢNG PHÂN CÔNG NHIỆM VỤ}
+
+\huongdan{Điền đúng phần việc của từng thành viên.}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{|>{\centering\arraybackslash}p{1cm}|p{3.4cm}|X|>{\centering\arraybackslash}p{2.5cm}|}
+  \hline
+  \rowcolor{black!8}\textbf{STT} & \textbf{Họ và tên} & \textbf{Nhiệm vụ (Bài kiểm tra 2)} & \textbf{Mức độ hoàn thành} \\ \hline
+  1 & \svAten\newline \svAma &
+    -- Lý thuyết KNN, Ridge; lựa chọn thuật toán (mục 1.3, 2.3)\newline
+    -- Mô hình cơ sở, quy trình Pipeline (mục 2.4, 2.5)\newline
+    -- Kiểm định chéo các tổ hợp, đánh giá trên tập kiểm tra (mục 3.3--3.5) & \dots \\ \hline
+  2 & \svBten\newline \svBma &
+    -- Lý thuyết SVR, Random Forest (mục 1.3)\newline
+    -- So sánh huấn luyện -- kiểm định (mục 3.4)\newline
+    -- Biểu đồ phần dư, phân tích lỗi, đặc trưng quan trọng (mục 3.6) & \dots \\ \hline
+\end{tabularx}
+\end{center}
+
+% ---------------- Mục lục ----------------
+\begingroup\setstretch{1.1}\tableofcontents\endgroup
+
+% =====================================================================
+%  PHẦN NỘI DUNG
+% =====================================================================
+\clearpage
+\pagenumbering{arabic}
+\pagestyle{fancy}
+
+% =====================================================================
+\chapter{Tổng quan về học máy và bài toán \tenbaitoan}
+\label{chap:tongquan}
+
+\section{Giới thiệu bài toán}
+Dự đoán giá ô tô cũ là bài toán \textbf{học có giám sát -- hồi quy}: từ thông
+tin của một chiếc xe trong tin rao, mô hình học hàm $f(\mathbf{x}) \approx y$ để
+ước lượng giá $y$. \textbf{Mục tiêu} của đề tài là xây dựng mô hình dự đoán giá và
+đánh giá ảnh hưởng của các cách mã hóa (One-hot, Ordinal, Target, Frequency) và
+chuẩn hóa (StandardScaler, MinMaxScaler, RobustScaler, log) trên KNN, Ridge, SVR và
+Random Forest. Bài kiểm tra 1 đã hoàn thành khảo sát và tiền xử lý dữ liệu;
+\textbf{Bài kiểm tra 2} xây dựng, huấn luyện và đánh giá các mô hình.
+
+Gegic và cộng sự \cite{gegic2019} dự đoán giá ô tô cũ từ dữ liệu tin rao trực tuyến
+bằng nhiều thuật toán học máy. Micci-Barreca \cite{micci2001} đưa ra target encoding
+cho biến phân loại nhiều giá trị; Pargent và cộng sự \cite{pargent2022} cho thấy target
+encoding có điều chuẩn tốt hơn one-hot khi biến có nhiều giá trị; Kaufman và cộng sự
+\cite{kaufman2012} hệ thống hóa hiện tượng rò rỉ dữ liệu.
+
+\section{Mã hóa biến phân loại và chuẩn hóa}
+Với một biến phân loại nhận giá trị $v$ ($n_v$ mẫu, trung bình nhãn của nhóm
+$\bar{y}_v$, trung bình chung $\bar{y}$): \textbf{one-hot} tạo một cột 0/1 cho mỗi giá
+trị; \textbf{ordinal} gán một số nguyên (thứ tự giả); \textbf{target} thay $v$ bằng
+\begin{equation}
+  s(v) = \frac{n_v\,\bar{y}_v + m\,\bar{y}}{n_v + m}, \qquad m \ge 0,
+  \label{eq:targetenc}
+\end{equation}
+tính theo kiểu mã hóa chéo để tránh rò rỉ; \textbf{frequency} thay $v$ bằng tần suất
+$n_v/N$. Các cách chuẩn hóa: $z_{\text{std}} = (x-\mu)/\sigma$,
+$z_{\text{minmax}} = (x-\min)/(\max-\min)$, $z_{\text{robust}} = (x-\operatorname{median})/(Q_3-Q_1)$,
+$z_{\log} = \log(1+x)$; mọi tham số đều tính chỉ trên tập huấn luyện.
+
+\section{Cơ sở lý thuyết các thuật toán sử dụng}
+Ký hiệu: $N$ mẫu huấn luyện $(\mathbf{x}_i, y_i)$, $y_i$ là log giá; $\hat{y}$ là giá
+trị dự đoán.
+
+\subsection{K láng giềng gần nhất (KNN)}
+KNN \cite{cover1967} không học tham số: khi cần dự đoán một xe, mô hình tìm $K$ xe
+trong tập huấn luyện gần nó nhất theo khoảng cách Euclid trong không gian đặc trưng
+đã chuẩn hóa, rồi lấy trung bình (có trọng số) log giá của chúng:
+\begin{equation}
+  \hat{y}(\mathbf{x}) = \frac{\sum_{i \in \mathcal{N}_K(\mathbf{x})} w_i\, y_i}{\sum_{i \in \mathcal{N}_K(\mathbf{x})} w_i},
+  \qquad w_i = \frac{1}{d(\mathbf{x}, \mathbf{x}_i)} \ \text{(khi \texttt{weights='distance'})}.
+  \label{eq:knn}
+\end{equation}
+\textbf{Siêu tham số:} $K$ (\texttt{n\_neighbors}) -- $K$ nhỏ thì mô hình bám sát dữ
+liệu, dễ quá khớp; $K$ lớn thì trơn hơn, dễ chưa khớp; \texttt{weights} -- láng
+giềng gần hơn có trọng số lớn hơn. Vì dựa hoàn toàn vào khoảng cách nên KNN rất nhạy
+với thang đo và số chiều.
+
+\subsection{Hồi quy Ridge}
+Ridge \cite{hoerl1970} là hồi quy tuyến tính $\hat{y} = \mathbf{w}^{T}\mathbf{x} + b$
+có điều chuẩn L2, tối thiểu
+\begin{equation}
+  \mathcal{L}(\mathbf{w}) = \frac{1}{N}\sum_{i=1}^{N}\left(y_i - \mathbf{w}^{T}\mathbf{x}_i - b\right)^2
+  + \lambda \lVert \mathbf{w} \rVert^2 .
+  \label{eq:ridge}
+\end{equation}
+\textbf{Siêu tham số:} $\lambda$ (\texttt{alpha}) -- càng lớn thì hệ số càng bị co về 0,
+mô hình ổn định hơn khi các đặc trưng tương quan (năm -- số km) nhưng có thể chưa khớp.
+Ridge chỉ học được quan hệ tuyến tính giữa đặc trưng và log giá.
+
+\subsection{Hồi quy vectơ hỗ trợ (SVR)}
+SVR \cite{drucker1997} tìm $f(\mathbf{x}) = \mathbf{w}^{T}\phi(\mathbf{x}) + b$ sao cho
+phần lớn mẫu nằm trong ``ống'' sai số rộng $\varepsilon$, đồng thời giữ
+$\lVert\mathbf{w}\rVert$ nhỏ:
+\begin{equation}
+  \min_{\mathbf{w},b,\xi,\xi^*}\ \frac{1}{2}\lVert\mathbf{w}\rVert^2 + C\sum_{i=1}^{N}(\xi_i + \xi_i^*)
+  \quad\text{với}\quad -\varepsilon-\xi_i^* \le y_i - f(\mathbf{x}_i) \le \varepsilon+\xi_i,\ \ \xi_i,\xi_i^*\ge 0.
+  \label{eq:svr}
+\end{equation}
+Mẫu nằm trong ống không bị phạt; mẫu nằm ngoài bị phạt tuyến tính (không bình phương)
+nên SVR ít bị ngoại lai kéo lệch. Nhân RBF $k(\mathbf{x},\mathbf{x}') =
+\exp(-\gamma\lVert\mathbf{x}-\mathbf{x}'\rVert^2)$ cho phép học quan hệ phi tuyến.
+\textbf{Siêu tham số:} $C$ ($=1/\lambda$) -- lớn thì phạt lỗi mạnh, dễ quá khớp;
+$\varepsilon$ -- độ rộng ống (0,1 trên log giá $\approx$ sai số 10\%); $\gamma$ --
+lớn thì hàm cong nhiều, chỉ ảnh hưởng cục bộ.
+
+\subsection{Rừng ngẫu nhiên}
+Rừng ngẫu nhiên \cite{breiman2001} lấy trung bình dự đoán của $B$ cây hồi quy. Mỗi cây
+học trên một mẫu bootstrap; tại mỗi nút, cây chọn đặc trưng và ngưỡng làm giảm nhiều
+nhất tổng bình phương sai số trong hai nhánh con, chỉ xét một tập con ngẫu nhiên đặc
+trưng. Trung bình nhiều cây khác nhau làm giảm phương sai so với một cây.
+\textbf{Siêu tham số:} số cây $B$ (\texttt{n\_estimators}), độ sâu tối đa và số mẫu
+tối thiểu ở lá (kiểm soát quá khớp), số đặc trưng xét ở mỗi nút. Cây chỉ so sánh
+ngưỡng nên không phụ thuộc thang đo.
+
+
+% =====================================================================
+\chapter{Mô hình hóa bài toán và phương pháp \tenbaitoan}
+\label{chap:phuongphap}
+
+\section{Phát biểu bài toán học máy}
+\begin{itemize}
+  \item \textbf{Loại bài toán:} học có giám sát -- hồi quy; \textbf{đơn vị mẫu:} một
+        tin rao bán ô tô đã qua sử dụng.
+  \item \textbf{Đầu vào (15 đặc trưng):} 5 đặc trưng số (năm sản xuất, số km, dung
+        tích xi lanh, số cửa, số chỗ); 7 biến phân loại ít giá trị; 3 biến phân loại
+        nhiều giá trị (hãng, mẫu xe, tỉnh).
+  \item \textbf{Đầu ra:} giá rao bán (triệu đồng); mô hình học trên $\log(1+\text{Giá})$.
+\end{itemize}
+
+\section{Mục tiêu và tiêu chí thành công}
+\begin{table}[H]
+  \centering
+  \caption{Mục tiêu và chỉ số đánh giá}
+  \label{tab:muctieu}
+  \small
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X >{\centering\arraybackslash}p{2.4cm} >{\centering\arraybackslash}p{4.2cm}}
+    \toprule
+    \textbf{Mục tiêu} & \textbf{Chỉ số} & \textbf{Mức mong muốn} \\
+    \midrule
+    Ước lượng giá hợp lý, không sai nghiêm trọng ở xe đắt & RMSE (chính) & Thấp hơn rõ mức cơ sở 1.926 triệu \\
+    Sai số dễ hiểu bằng tiền & MAE & Thấp hơn nhiều mức cơ sở 690 triệu \\
+    Giải thích được biến động giá & $R^2$ (log giá) & $\geq 0{,}85$ \\
+    Chọn cách mã hóa gọn & Số chiều dữ liệu & Ít nhất khi sai số tương đương \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Lựa chọn thuật toán}
+Bốn thuật toán đều là mô hình hồi quy (đúng loại bài toán) và được chọn theo đặc
+điểm dữ liệu: khoảng 19 nghìn mẫu, nhiều biến phân loại có số giá trị lớn, nhãn lệch
+phải, đặc trưng số có thang đo chênh lệch (Bảng~\ref{tab:chonthuattoan}). Đề tài cũng
+yêu cầu so sánh nhóm nhạy với thang đo (KNN, Ridge, SVR) với mô hình cây.
+
+\begin{table}[H]
+  \centering
+  \caption{Lựa chọn thuật toán và siêu tham số ban đầu}
+  \label{tab:chonthuattoan}
+  \small
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.3cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{3.6cm}}
+    \toprule
+    \textbf{Thuật toán} & \textbf{Lý do chọn với dữ liệu của nhóm} & \textbf{Siêu tham số} \\
+    \midrule
+    KNN & Dự đoán theo các xe ``giống nhất'', trực quan với giá xe cũ; rất nhạy thang đo và số chiều $\Rightarrow$ thấy rõ tác động của mã hóa, chuẩn hóa & \texttt{n\_neighbors=10}, \texttt{weights='distance'} \\
+    Ridge & Log giá gần tuyến tính theo năm; năm -- số km tương quan $-0{,}68$ nên cần điều chuẩn L2; nhanh, dễ diễn giải & \texttt{alpha=1.0} \\
+    SVR (RBF) & Phi tuyến, hàm mất mát $\varepsilon$-insensitive ít bị ngoại lai kéo lệch; cỡ dữ liệu vẫn huấn luyện được & \texttt{C=1}, \texttt{epsilon=0.1}, \texttt{gamma='scale'} \\
+    Random Forest & Không nhạy thang đo, tự nắm tương tác phi tuyến (hãng $\times$ năm), dùng được cả ordinal encoding; đối chứng & \texttt{n\_estimators=200}, \texttt{random\_state=42} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+Siêu tham số ở đây là giá trị ban đầu hợp lý; việc tối ưu thực hiện ở Bài kiểm tra 3.
+
+\section{Mô hình cơ sở}
+Hai mô hình cơ sở được đánh giá cùng cách với các mô hình chính (kiểm định chéo
+5-fold): \textbf{dự đoán trung vị} (\texttt{DummyRegressor}) và \textbf{hồi quy tuyến
+tính đơn giản} chỉ dùng năm sản xuất và số km (Bảng~\ref{tab:coso}).
+
+\begin{table}[H]
+  \centering
+  \caption{Kết quả mô hình cơ sở (kiểm định chéo 5-fold, trung bình $\pm$ độ lệch chuẩn)}
+  \label{tab:coso}
+  \small
+  \begin{tabular}{lccc}
+    \toprule
+    \textbf{Mô hình cơ sở} & \textbf{RMSE (triệu)} & \textbf{MAE (triệu)} & \textbf{$R^2$ (log)} \\
+    \midrule
+    Dự đoán trung vị & $1.926 \pm 140$ & $690 \pm 27$ & $-0{,}009 \pm 0{,}003$ \\
+    Tuyến tính (năm, số km) & $1.848 \pm 143$ & $650 \pm 24$ & $0{,}328 \pm 0{,}017$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\textit{Nhận xét:} năm và số km chỉ giải thích khoảng một phần ba biến động log giá;
+phần còn lại phụ thuộc hãng, mẫu xe, kiểu dáng -- đúng với nhận xét $\eta^2$ ở Bài
+kiểm tra 1. Mô hình thật phải có MAE thấp hơn nhiều 690 triệu.
+
+\section{Quy trình huấn luyện}
+Mỗi cấu hình là \textbf{một Pipeline}: \texttt{ColumnTransformer} (điền khuyết
+$\rightarrow$ mã hóa $\rightarrow$ chuẩn hóa) rồi tới mô hình (Đoạn mã~\ref{lst:pipe}).
+Cả Pipeline được đưa vào \texttt{cross\_validate}, nên ở mỗi fold bộ điền khuyết, bộ
+mã hóa (kể cả \texttt{TargetEncoder} mã hóa chéo) và bộ chuẩn hóa được fit lại
+\emph{chỉ trên phần huấn luyện của fold đó} -- không rò rỉ sang fold kiểm định. Mọi
+phép ngẫu nhiên cố định \texttt{random\_state=42}. Quy trình tổng thể ở
+Hình~\ref{fig:quytrinhhuanluyen}.
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[
+      font=\small,
+      buoc/.style={draw,rounded corners=3pt,fill=black!5,align=center,
+                   minimum height=1cm,text width=3.4cm},
+      buocrong/.style={buoc,text width=5.2cm},
+      dulieu/.style={draw,fill=black!12,align=center,minimum height=0.9cm,
+                     text width=3.4cm},
+      mui/.style={-{Stealth[length=2.5mm]},thick},
+      muinet/.style={-{Stealth[length=2.5mm]},thick,dashed}]
+    \node[dulieu] (dl) at (0,0) {Dữ liệu đã làm sạch\\(23.256 tin)};
+    \node[buoc,text width=6.4cm] (chia) at (0,-1.8) {Chia 80/20, phân tầng theo log giá\\(\texttt{random\_state=42})};
+    \node[dulieu] (train) at (0,-3.6) {Tập huấn luyện\\(18.604 tin)};
+    \node[dulieu,text width=2.6cm] (test) at (7.6,-3.6) {Tập kiểm tra\\(4.652 tin)};
+    \node[buoc] (p1) at (-4.4,-5.9) {Tiền xử lý (điền\\khuyết, mã hóa, chuẩn hóa)};
+    \node[buoc] (p2) at (0,-5.9) {Huấn luyện\\mô hình};
+    \node[buoc] (p3) at (4.4,-5.9) {Đánh giá trên\\fold kiểm định};
+    \node[buocrong,text width=6.2cm] (sth) at (0,-7.6) {So sánh 52 cấu hình (4 mô hình $\times$\\mã hóa $\times$ chuẩn hóa), chọn theo RMSE};
+    \begin{scope}[on background layer]
+      \node[draw,dashed,rounded corners=4pt,fill=black!2,inner sep=8pt,
+            fit=(p1)(p3)(sth),label={[font=\small\itshape,anchor=south west]north west:%
+            Kiểm định chéo 5-fold}] (cv) {};
+    \end{scope}
+    \node[buocrong] (fit) at (0,-9.9) {Huấn luyện lại cấu hình tốt nhất\\trên toàn bộ tập huấn luyện};
+    \node[buocrong] (eval) at (0,-11.5) {Đánh giá cuối trên tập kiểm tra};
+    \draw[mui] (dl) -- (chia);
+    \draw[mui] (chia) -- (train);
+    \draw[mui] (chia.east) -| (test.north);
+    \draw[mui] (train) -- (cv.north -| train);
+    \draw[mui] (p1) -- (p2);
+    \draw[mui] (p2) -- (p3);
+    \draw[mui] (p3.south) |- (sth.east);
+    \draw[mui] (sth.west) -| (p1.south);
+    \draw[mui] (cv.south -| fit) -- (fit);
+    \draw[mui] (fit) -- (eval);
+    \draw[muinet] (test.south) |- node[pos=0.25,right,font=\footnotesize\itshape,align=left]
+      {chỉ dùng\\một lần} (eval.east);
+  \end{tikzpicture}
+  \caption{Quy trình huấn luyện và đánh giá mô hình}
+  \label{fig:quytrinhhuanluyen}
+\end{figure}
+
+\needspace{10\baselineskip}
+\begin{lstlisting}[escapeinside={(*}{*)},caption={Ghép tiền xử lý và mô hình, kiểm định chéo (rút gọn từ \texttt{03\_modeling.ipynb})},label={lst:pipe}]
+def make_pipeline(model_name, encoding, scaling):
+    return Pipeline([('prep', build_preprocessor(encoding, scaling)),
+                     ('model', make_model(model_name))])
+
+kfold = KFold(n_splits=5, shuffle=True, random_state=42)
+res = cross_validate(make_pipeline('Random Forest', 'frequency', 'none'),
+                     X_train, y_train, cv=kfold, scoring=scoring,
+                     return_train_score=True)
+\end{lstlisting}
+
+\section{Phương pháp và chỉ số đánh giá}
+\textbf{Chia dữ liệu.} Tập kiểm tra 20\% (phân tầng theo log giá) chỉ dùng một lần ở
+mục~\ref{sec:test}; mọi so sánh và lựa chọn cấu hình dùng \textbf{K-Fold 5 phần} trên
+80\% huấn luyện, báo cáo trung bình $\pm$ độ lệch chuẩn. Không dùng TimeSeriesSplit vì
+dữ liệu không có ngày đăng tin; không dùng GroupKFold vì đã xóa tin trùng.
+
+\textbf{Chỉ số} (giữ như Bài kiểm tra 1). Dự đoán được đổi về triệu đồng
+($\hat{y} = e^{\hat{z}} - 1$) trước khi tính:
+\begin{equation}
+  \text{RMSE} = \sqrt{\tfrac{1}{n}\textstyle\sum_i (y_i-\hat{y}_i)^2},\qquad
+  \text{MAE} = \tfrac{1}{n}\textstyle\sum_i \lvert y_i-\hat{y}_i\rvert,\qquad
+  R^2 = 1-\frac{\sum_i (y_i-\hat{y}_i)^2}{\sum_i (y_i-\bar{y})^2}.
+  \label{eq:metrics}
+\end{equation}
+RMSE là chỉ số chính vì phạt nặng sai số lớn ở xe đắt; MAE dễ diễn giải bằng tiền;
+$R^2$ tính trên log giá. Thêm MAPE (sai số phần trăm trung bình) khi phân tích lỗi.
+\textbf{Công cụ bổ trợ:} biểu đồ giá thật -- dự đoán, biểu đồ phần dư (bài toán hồi quy
+nên không dùng ma trận nhầm lẫn, đường ROC).
+
+% =====================================================================
+\chapter{Thực nghiệm và đánh giá}
+\label{chap:thucnghiem}
+
+\section{Dữ liệu thực nghiệm}
+Tệp \path{car_sell_processed.csv}: 30.652 tin rao bán ô tô tại Việt Nam; giữ 24.582
+tin xe đã dùng; sau xử lý ở Bài kiểm tra 1 còn \textbf{23.256 tin}, 15 đặc trưng. Dữ
+liệu được chia 80/20 phân tầng theo log giá: \textbf{18.604 tin huấn luyện},
+\textbf{4.652 tin kiểm tra}. Nguồn và điều kiện sử dụng: \huongdan{ghi trang
+web/Kaggle gốc, đường dẫn, giấy phép}. Chi tiết khảo sát, xử lý dữ liệu và từ điển dữ
+liệu: báo cáo Bài kiểm tra 1.
+
+\section{Môi trường thực nghiệm}
+Mã nguồn: \path{codes/car_preprocessing.py} (bộ tiền xử lý dùng chung) và
+\path{codes/03_modeling.ipynb} (huấn luyện, đánh giá); thư viện NumPy 1.26.4, Pandas
+2.3.3, Scikit-learn 1.7.2 \cite{pedregosa2011}, Matplotlib 3.10; \path{random_state=42}; đường dẫn tương
+đối. Lưới 52 cấu hình $\times$ 5 fold chạy khoảng 40 phút trên máy 2 nhân CPU; kết quả
+được lưu ở \path{data/cv_results.csv} để notebook chạy lại nhanh (khoảng 5--8 phút).
+
+\section{Kết quả kiểm định chéo các tổ hợp mã hóa $\times$ chuẩn hóa}
+KNN, Ridge, SVR được chạy với 4 mã hóa $\times$ 4 chuẩn hóa (standard, minmax, robust,
+log); Random Forest với 4 mã hóa, không chuẩn hóa (cây không phụ thuộc thang đo). Kết
+quả $R^2$ ở Hình~\ref{fig:heatmap}, cấu hình tốt nhất của mỗi mô hình ở
+Bảng~\ref{tab:best}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{cv_r2_heatmap.png}
+  \caption{$R^2$ (log giá) kiểm định chéo 5-fold của 52 cấu hình}
+  \label{fig:heatmap}
+\end{figure}
+
+\begin{table}[H]
+  \centering
+  \caption{Cấu hình tốt nhất của mỗi mô hình (chọn theo RMSE kiểm định chéo)}
+  \label{tab:best}
+  \footnotesize
+  \begin{tabular}{llcccc}
+    \toprule
+    \textbf{Mô hình} & \textbf{Cấu hình} & \textbf{RMSE (triệu)} & \textbf{MAE (triệu)} & \textbf{$R^2$ (log)} & \textbf{Chiều} \\
+    \midrule
+    Random Forest & frequency / -- & $\mathbf{485 \pm 153}$ & $\mathbf{103 \pm 12}$ & $\mathbf{0{,}965 \pm 0{,}003}$ & 64 \\
+    SVR & one-hot / robust & $566 \pm 217$ & $123 \pm 14$ & $0{,}957 \pm 0{,}002$ & 649 \\
+    KNN & target / standard & $599 \pm 173$ & $148 \pm 13$ & $0{,}943 \pm 0{,}002$ & 64 \\
+    Ridge & one-hot / log & $649 \pm 170$ & $157 \pm 12$ & $0{,}944 \pm 0{,}003$ & 649 \\
+    \midrule
+    Cơ sở: trung vị & -- & $1.926 \pm 140$ & $690 \pm 27$ & $-0{,}009 \pm 0{,}003$ & -- \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\textit{Nhận xét:}
+\begin{itemize}
+  \item \textbf{Random Forest tốt nhất ở mọi cách mã hóa} ($R^2$ 0,962--0,970) và gần
+        như không phụ thuộc mã hóa: cây tách theo ngưỡng nên dùng được cả ordinal,
+        frequency. Thêm StandardScaler không đổi kết quả ($R^2$ 0,9648 ở cả hai).
+  \item \textbf{Ridge phụ thuộc mạnh vào mã hóa:} one-hot 0,944, target 0,911, ordinal và
+        frequency chỉ 0,836--0,837 -- mô hình tuyến tính cần mỗi mẫu xe một hệ số riêng;
+        mã thứ tự hay độ phổ biến không tỉ lệ với giá. Chuẩn hóa gần như không ảnh hưởng
+        Ridge.
+  \item \textbf{KNN và SVR nhạy với chuẩn hóa:} MinMaxScaler kém nhất (KNN + target:
+        $R^2$ 0,888 so với 0,943 khi dùng standard) vì số km lớn nhất 1 triệu km nén các
+        xe khác vào khoảng 0--0,1. KNN tốt nhất với target (64 chiều); SVR tốt nhất với
+        one-hot (649 chiều), target chỉ kém rất ít.
+  \item Cả 4 mô hình giảm MAE từ 690 xuống khoảng 100--160 triệu. Độ lệch chuẩn của RMSE
+        giữa các fold lớn (150--220 triệu) vì RMSE bị chi phối bởi vài xe hàng chục tỷ;
+        MAE và $R^2$ ổn định hơn nhiều.
+\end{itemize}
+
+\section{So sánh huấn luyện -- kiểm định}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.78\textwidth]{train_vs_cv.png}
+  \caption{$R^2$ trên phần huấn luyện và phần kiểm định (5-fold)}
+  \label{fig:trainvscv}
+\end{figure}
+
+\begin{table}[H]
+  \centering
+  \caption{Điểm trên phần huấn luyện và kiểm định chéo (trung bình 5 fold)}
+  \label{tab:trainvscv}
+  \small
+  \begin{tabular}{lcccccc}
+    \toprule
+    \textbf{Mô hình} & \multicolumn{2}{c}{\textbf{RMSE (triệu)}} & \multicolumn{2}{c}{\textbf{MAE (triệu)}} & \multicolumn{2}{c}{\textbf{$R^2$ (log)}} \\
+    \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+     & Huấn luyện & CV & Huấn luyện & CV & Huấn luyện & CV \\
+    \midrule
+    Cơ sở: tuyến tính & 1.853 & 1.848 & 650 & 650 & 0,329 & 0,328 \\
+    KNN & 404 & 599 & 56 & 148 & 0,992 & 0,943 \\
+    Ridge & 571 & 649 & 147 & 157 & 0,953 & 0,944 \\
+    SVR & 504 & 566 & 100 & 123 & 0,972 & 0,957 \\
+    Random Forest & 258 & 485 & 43 & 103 & 0,995 & 0,965 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\textit{Nhận xét (Hình~\ref{fig:trainvscv}, Bảng~\ref{tab:trainvscv}):}
+\begin{itemize}
+  \item \textbf{Mô hình cơ sở chưa khớp:} điểm huấn luyện và kiểm định bằng nhau và đều
+        thấp. \textbf{Ridge hơi chưa khớp} (chênh $R^2$ chỉ 0,009): mô hình tuyến tính
+        không học được tương tác như ``xe sang mất giá nhanh hơn theo năm''.
+  \item \textbf{KNN quá khớp rõ nhất} ($R^2$ 0,992 so với 0,943; MAE 56 so với 148 triệu)
+        do \texttt{weights='distance'}: trên tập huấn luyện, láng giềng gần nhất của một
+        điểm là chính nó.
+  \item \textbf{Random Forest quá khớp} ($R^2$ 0,995 so với 0,965) -- điển hình của cây
+        không giới hạn độ sâu -- nhưng điểm kiểm định vẫn cao nhất. \textbf{SVR cân bằng
+        nhất} (chênh 0,015) nhờ hàm mất mát $\varepsilon$-insensitive và điều chuẩn qua $C$.
+  \item Hướng cải tiến ở Bài kiểm tra 3: giới hạn \texttt{max\_depth},
+        \texttt{min\_samples\_leaf} cho Random Forest, tăng $K$ cho KNN, tìm $C$, $\gamma$
+        cho SVR bằng Grid Search trên kiểm định chéo.
+\end{itemize}
+
+\section{Đánh giá trên tập kiểm tra}
+\label{sec:test}
+Mỗi mô hình được huấn luyện lại với cấu hình đã chọn bằng kiểm định chéo trên toàn bộ
+tập huấn luyện, rồi đánh giá \emph{một lần} trên tập kiểm tra (Bảng~\ref{tab:test}).
+Kết quả này không được dùng để chọn lại mô hình.
+
+\begin{table}[H]
+  \centering
+  \caption{Kết quả trên tập kiểm tra (4.652 tin) so với mô hình cơ sở}
+  \label{tab:test}
+  \small
+  \begin{tabular}{lcccc}
+    \toprule
+    \textbf{Mô hình} & \textbf{RMSE (triệu)} & \textbf{MAE (triệu)} & \textbf{$R^2$ (log)} & \textbf{MAPE (\%)} \\
+    \midrule
+    Cơ sở: trung vị & 1.888 & 697 & $-0{,}009$ & 79,5 \\
+    Cơ sở: tuyến tính (năm, km) & 1.804 & 657 & 0,333 & 58,7 \\
+    KNN (target, standard) & 459 & 136 & 0,946 & 14,7 \\
+    Ridge (one-hot, log) & 593 & 158 & 0,945 & 14,5 \\
+    SVR (one-hot, robust) & 394 & 112 & 0,963 & 11,2 \\
+    \textbf{Random Forest (frequency)} & \textbf{397} & \textbf{96} & \textbf{0,967} & \textbf{9,5} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\textit{Nhận xét:} mọi mô hình vượt xa mô hình cơ sở (MAE 697 $\rightarrow$ 96--158
+triệu, MAPE 79\% $\rightarrow$ 9,5--14,7\%). \textbf{Random Forest} -- mô hình đã chọn
+theo kiểm định chéo -- đạt MAE 96 triệu, $R^2$ 0,967, MAPE 9,5\%, vượt mục tiêu $R^2
+\geq 0{,}85$. SVR có RMSE gần bằng (394 so với 397 triệu) nhưng MAE, MAPE kém hơn. Kết
+quả trên tập kiểm tra khớp với kiểm định chéo ($R^2$ 0,967 so với 0,965), cho thấy ước
+lượng bằng kiểm định chéo đáng tin.
+
+\section{Phân tích kết quả dự đoán}
+
+\subsection{Giá thật -- dự đoán và phần dư}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{residuals.png}
+  \caption{Giá thật -- giá dự đoán, phần dư và phân bố phần dư (Random Forest, tập kiểm tra)}
+  \label{fig:residuals}
+\end{figure}
+
+\textit{Nhận xét (Hình~\ref{fig:residuals}):} các điểm bám sát đường chéo trên toàn dải
+giá; 75,6\% số tin có sai số dưới 10\%, 89,7\% dưới 20\%. Phần dư có trung bình gần 0
+($-0{,}004$ trên thang log, tức mô hình không thiên lệch) và độ lệch chuẩn 0,17 (khoảng
+17\%); phần dư không mở rộng theo mức giá nhờ học trên log giá. Một số điểm có phần dư
+âm lớn ($-1{,}5$ đến $-2$) là tin rao giá thật thấp hơn rất nhiều so với dự đoán.
+
+\subsection{Lỗi theo nhóm dữ liệu}
+Để không dùng tập kiểm tra cho việc phân tích, nhóm dùng \emph{dự đoán ngoài fold}
+(\texttt{cross\_val\_predict}) của Random Forest trên 18.604 tin huấn luyện
+(Hình~\ref{fig:errgroup}, Bảng~\ref{tab:errgroup}).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{error_by_group.png}
+  \caption{Trung vị sai số tương đối theo nhóm giá, số tin của mẫu xe và năm sản xuất}
+  \label{fig:errgroup}
+\end{figure}
+
+\begin{table}[H]
+  \centering
+  \caption{Sai số của Random Forest theo nhóm dữ liệu (dự đoán ngoài fold)}
+  \label{tab:errgroup}
+  \small
+  \begin{tabular}{llrcc}
+    \toprule
+    \textbf{Nhóm} & \textbf{Giá trị} & \textbf{Số tin} & \textbf{Trung vị sai số (\%)} & \textbf{MAE (triệu)} \\
+    \midrule
+    Số tin của mẫu xe & < 5 tin & 335 & 24,8 & 711 \\
+     & 5--19 tin & 1.311 & 10,3 & 218 \\
+     & $\geq$ 100 tin & 13.131 & 4,3 & 64 \\
+    Giá & rẻ nhất 20\% & 3.793 & 9,2 & 30 \\
+     & 40--60\% & 3.674 & 3,6 & 34 \\
+     & đắt nhất 20\% & 3.715 & 6,0 & 376 \\
+    Phân khúc & phổ thông & 14.864 & 4,6 & 43 \\
+     & xe sang & 3.740 & 6,8 & 346 \\
+    Năm sản xuất & $\leq$ 2009 & 2.594 & 11,0 & 52 \\
+     & $\geq$ 2020 & 5.066 & 4,0 & 158 \\
+    Số km & thiếu (đã điền) & 3.536 & 7,1 & 93 \\
+     & 100--50.000 km & 7.930 & 4,1 & 144 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\textit{Nhận xét:}
+\begin{itemize}
+  \item \textbf{Mẫu xe hiếm sai nhiều nhất:} dưới 5 tin có trung vị sai số 24,8\%, gấp
+        gần 6 lần mẫu xe từ 100 tin trở lên (4,3\%) -- mô hình không đủ ví dụ để học giá.
+  \item \textbf{Xe rẻ và xe cũ} (đời $\leq$ 2009: 11,0\%) sai gấp 2--3 lần nhóm giữa: giá
+        xe cũ phụ thuộc tình trạng thực tế (đâm đụng, ngập nước\dots) không có trong dữ liệu.
+  \item \textbf{Xe sang} sai 6,8\% so với 4,6\% ở xe phổ thông, nhưng MAE bằng tiền tới 346
+        triệu -- đây là nguyên nhân chính làm RMSE lớn.
+  \item \textbf{Số km bị thiếu} (đã điền trung vị) sai 7,1\% so với 4,1\% khi có số km
+        thật: điền khuyết làm mất thông tin.
+\end{itemize}
+
+\begin{table}[H]
+  \centering
+  \caption{Một số tin bị dự đoán sai nhiều nhất (dự đoán ngoài fold)}
+  \label{tab:worst}
+  \small
+  \begin{tabular}{llcrrr}
+    \toprule
+    \textbf{Mẫu xe} & \textbf{Dòng xe} & \textbf{Năm} & \textbf{Giá rao} & \textbf{Dự đoán} & \textbf{Sai số} \\
+    \midrule
+    Lexus GX & SUV & 2020 & 550 & 5.791 & 953\% \\
+    BMW X3 & SUV & 2020 & 260 & 2.431 & 835\% \\
+    VinFast President & SUV & 2020 & 299 & 2.653 & 787\% \\
+    Volvo S90 & Sedan & 2021 & 238 & 1.674 & 603\% \\
+    Kia Sorento & SUV & 2020 & 180 & 1.054 & 486\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\textit{Nhận xét (Bảng~\ref{tab:worst}):} các tin sai nhiều nhất đều là xe đời mới, giá
+cao nhưng rao rất thấp (Lexus GX 2020 rao 550 triệu, mô hình dự đoán khoảng 5,8 tỷ) --
+nhiều khả năng là \emph{tin chỉ ghi tiền trả trước} nhưng chưa bị lọc vì nhóm hãng --
+mẫu -- năm có dưới 3 tin. Lỗi lớn nhất nằm ở \textbf{dữ liệu}, không phải mô hình; Bài
+kiểm tra 3 có thể mở rộng quy tắc lọc (so với trung vị theo mẫu xe).
+
+\subsection{Đặc trưng ảnh hưởng đến dự đoán}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.66\textwidth]{feature_importance.png}
+  \caption{Permutation importance của Random Forest (phần kiểm định 20\% tách từ tập huấn luyện)}
+  \label{fig:importance}
+\end{figure}
+
+\textit{Nhận xét (Hình~\ref{fig:importance}):} xáo trộn \textbf{năm sản xuất} làm $R^2$
+giảm 0,52 -- tuổi xe quyết định khấu hao. Tiếp theo là \textbf{dung tích xi lanh}
+(0,36), \textbf{dẫn động} (0,31), \textbf{hộp số} (0,09) -- các đặc trưng phản ánh phân
+khúc xe. \textbf{Mẫu xe} (0,05) và \textbf{hãng} (0,03) thấp hơn kỳ vọng ($\eta^2$ của mẫu
+xe là 0,757) vì permutation importance chia sẻ đóng góp giữa các đặc trưng tương quan:
+khi xáo trộn mẫu xe, mô hình vẫn nhận ra phân khúc nhờ dung tích, dẫn động, hãng. Số km,
+tỉnh, màu gần như không ảnh hưởng khi đã biết năm sản xuất.
+
+\section{Kết luận}
+Nhóm đã xây dựng quy trình Pipeline không rò rỉ, so sánh 4 thuật toán trên 52 tổ hợp mã
+hóa $\times$ chuẩn hóa bằng kiểm định chéo 5-fold. \textbf{Random Forest với frequency
+encoding} tốt nhất: kiểm định chéo RMSE $485 \pm 153$ triệu, MAE $103 \pm 12$ triệu,
+$R^2$ $0{,}965$; trên tập kiểm tra MAE 96 triệu, $R^2$ 0,967, MAPE 9,5\% -- vượt mục tiêu
+và giảm MAE khoảng 7 lần so với mô hình cơ sở. Cách mã hóa quan trọng với Ridge, cách
+chuẩn hóa quan trọng với KNN, SVR (MinMaxScaler kém nhất), còn Random Forest gần như
+không phụ thuộc cả hai. \textbf{Hạn chế:} Random Forest và KNN còn quá khớp; mẫu xe hiếm,
+xe cũ và các tin ghi giá trả trước bị dự đoán sai nhiều. \textbf{Bài kiểm tra 3:} tối ưu
+siêu tham số, lọc thêm nhãn sai, gộp mẫu xe hiếm, thử phương pháp tổ hợp.
+
+% =====================================================================
+\begin{thebibliography}{99}
+\setlength{\itemsep}{2pt}
+
+\bibitem{gegic2019}
+E.~Gegic, B.~Isakovic, D.~Keco, Z.~Masetic, J.~Kevric (2019), ``Car price
+prediction using machine learning techniques'', \textit{TEM Journal}, vol.~8,
+no.~1, pp.~113--118.
+
+\bibitem{micci2001}
+D.~Micci-Barreca (2001), ``A preprocessing scheme for high-cardinality categorical
+attributes in classification and prediction problems'', \textit{ACM SIGKDD
+Explorations Newsletter}, vol.~3, no.~1, pp.~27--32.
+
+\bibitem{pargent2022}
+F.~Pargent, F.~Pfisterer, J.~Thomas, B.~Bischl (2022), ``Regularized target
+encoding outperforms traditional methods in supervised machine learning with high
+cardinality features'', \textit{Computational Statistics}, vol.~37, no.~5,
+pp.~2671--2692.
+
+\bibitem{kaufman2012}
+S.~Kaufman, S.~Rosset, C.~Perlich, O.~Stitelman (2012), ``Leakage in data mining:
+Formulation, detection, and avoidance'', \textit{ACM Transactions on Knowledge
+Discovery from Data}, vol.~6, no.~4, article~15.
+
+\bibitem{cover1967}
+T.~Cover, P.~Hart (1967), ``Nearest neighbor pattern classification'',
+\textit{IEEE Transactions on Information Theory}, vol.~13, no.~1, pp.~21--27.
+
+\bibitem{hoerl1970}
+A.~E.~Hoerl, R.~W.~Kennard (1970), ``Ridge regression: Biased estimation for
+nonorthogonal problems'', \textit{Technometrics}, vol.~12, no.~1, pp.~55--67.
+
+\bibitem{drucker1997}
+H.~Drucker, C.~J.~C.~Burges, L.~Kaufman, A.~Smola, V.~Vapnik (1997), ``Support
+vector regression machines'', in \textit{Advances in Neural Information Processing
+Systems 9}, pp.~155--161.
+
+\bibitem{breiman2001}
+L.~Breiman (2001), ``Random forests'', \textit{Machine Learning}, vol.~45,
+no.~1, pp.~5--32.
+
+\bibitem{pedregosa2011}
+F.~Pedregosa \textit{et al.} (2011), ``Scikit-learn: Machine learning in
+Python'', \textit{Journal of Machine Learning Research}, vol.~12,
+pp.~2825--2830.
+
+\end{thebibliography}
+
+\end{document}
